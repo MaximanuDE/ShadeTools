@@ -1,6 +1,15 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
+  // Must match the Worker's name in the Cloudflare dashboard (Workers Builds checks this).
   "name": "shadetools",
   "compatibility_date": "2026-12-01",
-  "pages_build_output_dir": "./dist"
+  // Static-only Worker: no script, Cloudflare serves the Astro build output directly.
+  // public/_headers and public/_redirects end up in dist/ and are applied here too.
+  "assets": {
+    "directory": "./dist",
+    // /de/unknown → /de/404.html, everything else → /404.html (nearest 404 page wins).
+    "not_found_handling": "404-page",
+    // /password-generator → /password-generator/ (matches the canonical URLs).
+    "html_handling": "auto-trailing-slash"
+  }
 }

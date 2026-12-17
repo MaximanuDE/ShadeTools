@@ -30,7 +30,7 @@ npm run dev       # dev server on http://localhost:4321
 npm run build     # static site in dist/
 npm run preview   # serve dist/ (needed to test the CSP, which is off in dev)
 npm run check     # type-check the TS modules (tsc 7)
-npm run deploy    # build + wrangler pages deploy
+npm run deploy    # build + wrangler deploy
 ```
 
 ## Structure
@@ -53,12 +53,13 @@ src/
 
 Follows the OS (`prefers-color-scheme`) by default. The header button flips light/dark and stores the override in `localStorage`; an override that equals the current system setting is removed again, so the page returns to following the system.
 
-## Deploying to Cloudflare Pages
+## Deploying to Cloudflare
 
-Git integration: framework preset **Astro**, build command `npm run build`, output directory `dist`, and set `NODE_VERSION` to `22.23.4` or newer (Astro 7 requires it).
-Or from the CLI: `npm run deploy` (uses `wrangler.jsonc`).
+Deployed as a **Worker with static assets** (no Worker script; `wrangler.jsonc` points at `dist/`).
+With Workers Builds (Git integration): build command `npm run build`, deploy command `npx wrangler deploy`, and set `NODE_VERSION` to `22.23.4` or newer (Astro 7 requires it). The Worker name in the dashboard must match `name` in `wrangler.jsonc` (`shadetools`).
+From the CLI: `npm run deploy`.
 
-`public/_redirects` sends the old `/small-caps-generator/` URLs to the fancy text generator (301). `public/_headers` adds security headers and long-lived caching for hashed assets. The German 404 page is moved to `/de/404.html` after the build (see `localized404` in `astro.config.mjs`), because Cloudflare Pages serves the nearest `404.html`.
+`not_found_handling: "404-page"` serves the nearest `404.html`, so `/de/…` gets the German one (moved to `/de/404.html` after the build, see `localized404` in `astro.config.mjs`). `public/_redirects` sends the old `/small-caps-generator/` URLs to the fancy text generator (301). `public/_headers` adds security headers and long-lived caching for hashed assets.
 
 ## Notes
 

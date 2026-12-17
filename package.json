@@ -10,7 +10,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "tsc --noEmit",
-    "deploy": "astro build && wrangler pages deploy",
+    "deploy": "astro build && wrangler deploy",
     "astro": "astro"
   },
   "dependencies": {
