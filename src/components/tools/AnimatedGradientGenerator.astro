@@ -1,9 +1,8 @@
 ---
-import { Pause, Play } from 'lucide-static';
+import { Pause, Play } from '@lucide/astro';
 import McControls from '../mc/McControls.astro';
 import FormatSelect from '../mc/FormatSelect.astro';
 import CopyButton from '../ui/CopyButton.astro';
-import Icon from '../ui/Icon.astro';
 import { t, type Lang } from '../../i18n';
 
 interface Props {
@@ -108,10 +107,10 @@ const styles = Object.entries(a.styles) as [string, string][];
             title={a.pause}
           >
             <span class="when-playing">
-              <Icon svg={Pause} class="size-4" />
+              <Pause class="size-4" />
             </span>
             <span class="when-paused hidden">
-              <Icon svg={Play} class="size-4" />
+              <Play class="size-4" />
             </span>
           </button>
         </div>

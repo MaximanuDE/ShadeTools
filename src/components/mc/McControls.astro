@@ -3,8 +3,7 @@
  * Inputs shared by both Minecraft tools: text, color stops, blend mode and
  * formatting. Tool-specific settings go into the default slot.
  */
-import { Plus, ArrowLeftRight, Dices } from 'lucide-static';
-import Icon from '../ui/Icon.astro';
+import { Plus, ArrowLeftRight, Dices } from '@lucide/astro';
 import { t, type Lang } from '../../i18n';
 import { FORMATTING_KEYS } from '../../lib/minecraft';
 
@@ -39,18 +38,18 @@ const modes = ['rgb', 'hsl', 'oklab'] as const;
       <span>{m.colors}</span>
       <span class="flex gap-1">
         <button type="button" class="btn btn-quiet text-xs" data-stops-reverse title={m.reverse}>
-          <Icon svg={ArrowLeftRight} class="size-3.5" />
+          <ArrowLeftRight class="size-3.5" />
           <span class="max-xs:sr-only">{m.reverse}</span>
         </button>
         <button type="button" class="btn btn-quiet text-xs" data-stops-shuffle title={m.randomize}>
-          <Icon svg={Dices} class="size-3.5" />
+          <Dices class="size-3.5" />
           <span class="max-xs:sr-only">{m.randomize}</span>
         </button>
       </span>
     </div>
     <ol class="grid gap-2 sm:grid-cols-2" data-stops-list></ol>
     <button type="button" class="btn btn-ghost w-full border-dashed" data-stops-add>
-      <Icon svg={Plus} />
+      <Plus class="size-5" />
       {m.addColor}
     </button>
     <div class="flex flex-wrap items-center gap-2 pt-1">

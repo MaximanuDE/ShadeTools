@@ -1,6 +1,5 @@
 ---
-import { ArrowUpRight } from 'lucide-static';
-import Icon from './ui/Icon.astro';
+import { ArrowUpRight } from '@lucide/astro';
 import Logo from './ui/Logo.astro';
 import { t, type Lang } from '../i18n';
 
@@ -30,7 +29,7 @@ const links = [
       <li>
         <a href="https://maximanu.de/" class="inline-flex items-center gap-1 text-ink-2 hover:text-accent">
           {d.footer.madeBy}
-          <Icon svg={ArrowUpRight} class="size-3.5" />
+          <ArrowUpRight class="size-3.5" />
         </a>
       </li>
       {links.map((link) => (

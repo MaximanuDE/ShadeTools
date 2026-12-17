@@ -9,6 +9,7 @@ import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import satori from 'satori';
 import sharp from 'sharp';
+import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { languages, localizePath, t, type Lang } from '../../../i18n';
 import { getTool, toolPath, tools, type ToolId } from '../../../data/tools';
 import { OG_SIZE, ogPages, type OgPage } from '../../../data/og';
@@ -36,10 +37,13 @@ const h = (type: string, style: Record<string, unknown>, ...children: unknown[])
   props: { style, children: children.length === 1 ? children[0] : children },
 });
 
-const svgDataUri = (svg: string, color: string, size: number) =>
-  `data:image/svg+xml;base64,${Buffer.from(
-    svg.replace(/currentColor/g, color).replace(/<svg /, `<svg width="${size}" height="${size}" `),
-  ).toString('base64')}`;
+// Renders a @lucide/astro icon component to SVG markup (Satori takes it as an <img>).
+const container = await AstroContainer.create();
+const iconDataUri = async (id: ToolId, size: number) => {
+  const Icon = getTool(id).icon as Parameters<typeof container.renderToString>[0];
+  const svg = await container.renderToString(Icon, { props: { size, color: '#140904', 'stroke-width': 2.25 } });
+  return `data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}`;
+};
 
 function logo(size: number) {
   const tile = (size - 4) / 2;
@@ -55,7 +59,7 @@ function logo(size: number) {
   );
 }
 
-function glyph(id: ToolId, size: number) {
+async function glyph(id: ToolId, size: number) {
   const tool = getTool(id);
   return h(
     'div',
@@ -68,11 +72,11 @@ function glyph(id: ToolId, size: number) {
       borderRadius: size * 0.28,
       backgroundImage: `linear-gradient(135deg, ${tool.swatch[0]}, ${tool.swatch[1]})`,
     },
-    { type: 'img', props: { src: svgDataUri(tool.icon, '#140904', size * 0.5), width: size * 0.5, height: size * 0.5 } },
+    { type: 'img', props: { src: await iconDataUri(id, size * 0.5), width: size * 0.5, height: size * 0.5 } },
   );
 }
 
-function card(lang: Lang, page: OgPage) {
+async function card(lang: Lang, page: OgPage) {
   const d = t(lang);
   const path = page === 'home' ? '/' : page === 'tools' ? '/tools/' : toolPath(page);
   const url = `shadetools.maximanu.de${localizePath(lang, path)}`;
@@ -90,11 +94,11 @@ function card(lang: Lang, page: OgPage) {
     );
     text = d.home.lead;
   } else if (page === 'tools') {
-    visual = h('div', { display: 'flex', gap: 16 }, ...tools.map((tool) => glyph(tool.id, 76)));
+    visual = h('div', { display: 'flex', gap: 16 }, ...(await Promise.all(tools.map((tool) => glyph(tool.id, 76)))));
     title = h('span', {}, d.toolsPage.title);
     text = d.toolsPage.lead;
   } else {
-    visual = glyph(page, 112);
+    visual = await glyph(page, 112);
     title = h('span', {}, d.tools[page].name);
     text = d.tools[page].description;
   }
@@ -184,7 +188,7 @@ function card(lang: Lang, page: OgPage) {
 export const GET: APIRoute = async ({ params }) => {
   const lang = params.lang as Lang;
   const page = params.page as OgPage;
-  const svg = await satori(card(lang, page) as Parameters<typeof satori>[0], { ...OG_SIZE, fonts: await fonts });
+  const svg = await satori((await card(lang, page)) as Parameters<typeof satori>[0], { ...OG_SIZE, fonts: await fonts });
   const jpg = await sharp(Buffer.from(svg)).jpeg({ quality: 86, mozjpeg: true, chromaSubsampling: '4:4:4' }).toBuffer();
   return new Response(new Uint8Array(jpg), { headers: { 'Content-Type': 'image/jpeg' } });
 };

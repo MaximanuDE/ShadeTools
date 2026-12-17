@@ -1,7 +1,6 @@
 ---
-import { FileUp, RefreshCw, Hash, Fingerprint } from 'lucide-static';
+import { FileUp, RefreshCw, Hash, Fingerprint } from '@lucide/astro';
 import CopyButton from '../ui/CopyButton.astro';
-import Icon from '../ui/Icon.astro';
 import { t, type Lang } from '../../i18n';
 import { HASH_ALGORITHMS } from '../../lib/hash';
 
@@ -23,14 +22,14 @@ const strings = { match: h.match, noMatch: h.noMatch, reading: h.reading, charac
       <label>
         <input type="radio" name="hu-tab" value="hash" checked />
         <span class="inline-flex items-center gap-2">
-          <Icon svg={Hash} class="size-4" />
+          <Hash class="size-4" />
           {h.tabs.hash}
         </span>
       </label>
       <label>
         <input type="radio" name="hu-tab" value="uuid" />
         <span class="inline-flex items-center gap-2">
-          <Icon svg={Fingerprint} class="size-4" />
+          <Fingerprint class="size-4" />
           {h.tabs.uuid}
         </span>
       </label>
@@ -75,7 +74,7 @@ const strings = { match: h.match, noMatch: h.noMatch, reading: h.reading, charac
         hidden
       >
         <input id="hu-file" type="file" class="sr-only" />
-        <Icon svg={FileUp} class="size-8 text-accent" />
+        <FileUp class="size-8 text-accent" />
         <span id="hu-file-name" class="font-medium">
           {h.drop}
         </span>
@@ -192,7 +191,7 @@ const strings = { match: h.match, noMatch: h.noMatch, reading: h.reading, charac
       </div>
 
       <button type="button" id="hu-generate" class="btn btn-primary py-3">
-        <Icon svg={RefreshCw} />
+        <RefreshCw class="size-5" />
         {h.generate}
       </button>
       <p class="text-sm text-muted">{h.uuidNote}</p>

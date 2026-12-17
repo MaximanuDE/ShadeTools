@@ -1,7 +1,6 @@
 ---
-import { ArrowRight, House } from 'lucide-static';
+import { ArrowRight, House } from '@lucide/astro';
 import Base from '../layouts/Base.astro';
-import Icon from './ui/Icon.astro';
 import { localizePath, t, type Lang } from '../i18n';
 
 interface Props {
@@ -22,12 +21,12 @@ const d = t(lang);
     <p class="mt-6 max-w-lg text-lg text-ink-2">{d.notFound.lead}</p>
     <div class="mt-8 flex flex-wrap gap-3">
       <a href={localizePath(lang, '/')} class="btn btn-primary">
-        <Icon svg={House} />
+        <House class="size-5" />
         {d.notFound.back}
       </a>
       <a href={localizePath(lang, '/tools/')} class="btn btn-ghost">
         {d.notFound.browse}
-        <Icon svg={ArrowRight} />
+        <ArrowRight class="size-5" />
       </a>
     </div>
   </section>

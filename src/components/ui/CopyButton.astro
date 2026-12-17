@@ -1,6 +1,5 @@
 ---
-import { Check, Copy } from 'lucide-static';
-import Icon from './Icon.astro';
+import { Check, Copy } from '@lucide/astro';
 import { t, type Lang } from '../../i18n';
 
 interface Props {
@@ -27,11 +26,11 @@ const d = t(lang);
   title={d.common.copy}
 >
   <span class="when-idle">
-    <Icon svg={Copy} />
+    <Copy class="size-5" />
     {!iconOnly && d.common.copy}
   </span>
   <span class="when-copied">
-    <Icon svg={Check} />
+    <Check class="size-5" />
     {!iconOnly && d.common.copied}
   </span>
 </button>

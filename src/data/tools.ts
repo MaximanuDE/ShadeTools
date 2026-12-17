@@ -1,4 +1,4 @@
-import { KeyRound, Type, Fingerprint, Palette, Sparkles } from 'lucide-static';
+import { KeyRound, Type, Fingerprint, Palette, Sparkles, type AstroComponent } from '@lucide/astro';
 import type { Dictionary } from '../i18n';
 
 export type ToolId = keyof Dictionary['tools'];
@@ -7,8 +7,8 @@ export type CategoryId = keyof Dictionary['categories'];
 export interface Tool {
   id: ToolId;
   category: CategoryId;
-  /** Raw SVG markup from lucide-static. */
-  icon: string;
+  /** Lucide icon component (@lucide/astro). */
+  icon: AstroComponent;
   /** Two colors used for the tool's card swatch. */
   swatch: [string, string];
 }

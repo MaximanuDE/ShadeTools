@@ -1,7 +1,6 @@
 ---
-import { Dices } from 'lucide-static';
+import { Dices } from '@lucide/astro';
 import CopyButton from '../ui/CopyButton.astro';
-import Icon from '../ui/Icon.astro';
 import { t, type Lang } from '../../i18n';
 import { FANCY_GROUPS, FANCY_STYLES } from '../../lib/fancy';
 
@@ -66,7 +65,7 @@ const rows = FANCY_STYLES.map((style) => ({ ...style, name: styleNames[style.id]
         </div>
         {row.id === 'zalgo' && (
           <button type="button" id="ft-reroll" class="icon-btn size-11 shrink-0" aria-label={f.reroll} title={f.reroll}>
-            <Icon svg={Dices} class="size-[18px]" />
+            <Dices class="size-[18px]" />
           </button>
         )}
         <CopyButton lang={lang} from={`#ft-${row.id}`} iconOnly class="shrink-0" />

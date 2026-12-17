@@ -1,7 +1,6 @@
 ---
-import { ArrowRight } from 'lucide-static';
+import { ArrowRight } from '@lucide/astro';
 import Base from '../layouts/Base.astro';
-import Icon from './ui/Icon.astro';
 import ToolGlyph from './ui/ToolGlyph.astro';
 import { localizePath, t, type Lang } from '../i18n';
 import { categories, toolPath, tools, toolsByCategory } from '../data/tools';
@@ -42,7 +41,7 @@ const p = d.toolsPage;
                   <span class="mt-1.5 block text-sm text-muted">{d.tools[tool.id].description}</span>
                 </span>
                 <span class="grid size-9 shrink-0 place-items-center rounded-full border border-line text-muted transition-colors group-hover:border-accent group-hover:bg-accent group-hover:text-accent-ink">
-                  <Icon svg={ArrowRight} class="size-4 transition-transform group-hover:-rotate-45" />
+                  <ArrowRight class="size-4 transition-transform group-hover:-rotate-45" />
                 </span>
               </a>
             </li>

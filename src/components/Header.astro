@@ -1,6 +1,5 @@
 ---
-import { ChevronDown, Moon, Sun, Languages, ArrowRight } from 'lucide-static';
-import Icon from './ui/Icon.astro';
+import { ChevronDown, Moon, Sun, Languages, ArrowRight } from '@lucide/astro';
 import Logo from './ui/Logo.astro';
 import ToolGlyph from './ui/ToolGlyph.astro';
 import { languages, langs, localizePath, t, type Lang } from '../i18n';
@@ -33,7 +32,7 @@ const current = Astro.url.pathname;
     <nav aria-label={d.a11y.mainNav} class="flex items-center gap-2">
       <button type="button" popovertarget="tools-menu" class="tools-trigger btn btn-quiet text-ink-2">
         {d.nav.tools}
-        <Icon svg={ChevronDown} class="tools-caret size-4 transition-transform" />
+        <ChevronDown class="tools-caret size-4 transition-transform" />
       </button>
 
       <div id="tools-menu" popover class="tools-menu card shadow-pop">
@@ -69,12 +68,12 @@ const current = Astro.url.pathname;
           class="flex items-center justify-between border-t border-line px-5 py-3 text-sm font-medium text-ink-2 hover:text-accent"
         >
           {d.nav.allTools}
-          <Icon svg={ArrowRight} class="size-4" />
+          <ArrowRight class="size-4" />
         </a>
       </div>
 
       <div class="flex h-10 items-stretch rounded-xl border border-line bg-surface p-[3px]" role="group" aria-label={d.a11y.langSwitch}>
-        <Icon svg={Languages} class="mx-1.5 hidden size-4 self-center text-muted sm:block" />
+        <Languages class="mx-1.5 hidden size-4 self-center text-muted sm:block" />
         {langs.map((code) => (
           <a
             href={localizePath(code, path)}
@@ -91,8 +90,8 @@ const current = Astro.url.pathname;
       </div>
 
       <button type="button" class="icon-btn" data-theme-toggle aria-label={d.a11y.themeToggle} title={d.a11y.themeToggle}>
-        <Icon svg={Moon} class="size-[18px] dark:hidden" />
-        <Icon svg={Sun} class="hidden size-[18px] dark:block" />
+        <Moon class="size-[18px] dark:hidden" />
+        <Sun class="hidden size-[18px] dark:block" />
       </button>
     </nav>
   </div>

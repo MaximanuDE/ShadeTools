@@ -17,7 +17,7 @@ Tools are listed only in the header’s **Tools** menu and on the overview page 
 
 - **Astro 7** (static output) · **Vite 8** · **TypeScript 7** · **Tailwind CSS 4**
 - **Google Fonts** via Astro’s Fonts API — Bricolage Grotesque, Geist, Geist Mono — downloaded at build time and self-hosted (no request to Google from visitors).
-- Icons from `lucide-static`, inlined at build time.
+- Icons from `@lucide/astro`, inlined at build time.
 - No UI framework: every tool is a small vanilla-TS module (`<script>` in its component).
 
 Modern platform features in use: native cross-document View Transitions, Popover API + CSS Anchor Positioning (tools menu), `light-dark()` colors, `@starting-style`, `field-sizing`, Astro’s CSP hashing (`security.csp`), prefetch on hover.

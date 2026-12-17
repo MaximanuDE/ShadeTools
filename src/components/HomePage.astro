@@ -1,7 +1,6 @@
 ---
-import { ArrowRight, Cpu, EyeOff, Zap } from 'lucide-static';
+import { ArrowRight, Cpu, EyeOff, Zap } from '@lucide/astro';
 import Base from '../layouts/Base.astro';
-import Icon from './ui/Icon.astro';
 import { localizePath, t, type Lang } from '../i18n';
 
 interface Props {
@@ -33,7 +32,7 @@ const principleIcons = [Cpu, EyeOff, Zap];
         <div class="mt-9 flex flex-wrap items-center gap-3">
           <a href={localizePath(lang, '/tools/')} class="btn btn-primary px-5 py-3 text-base">
             {d.home.cta}
-            <Icon svg={ArrowRight} />
+            <ArrowRight class="size-5" />
           </a>
         </div>
       </div>
@@ -42,17 +41,20 @@ const principleIcons = [Cpu, EyeOff, Zap];
 
   <section class="border-t border-line bg-surface/60">
     <ul class="container-page grid divide-line py-2 sm:grid-cols-3 sm:divide-x">
-      {d.home.principles.map((item, i) => (
-        <li class="reveal flex gap-4 py-6 sm:px-6 sm:first:pl-0 sm:last:pr-0">
-          <span class="grid size-10 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent">
-            <Icon svg={principleIcons[i]!} class="size-5" />
-          </span>
-          <span>
-            <span class="block font-semibold">{item.title}</span>
-            <span class="mt-1 block text-sm text-muted">{item.text}</span>
-          </span>
-        </li>
-      ))}
+      {d.home.principles.map((item, i) => {
+        const PrincipleIcon = principleIcons[i]!;
+        return (
+          <li class="reveal flex gap-4 py-6 sm:px-6 sm:first:pl-0 sm:last:pr-0">
+            <span class="grid size-10 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent">
+              <PrincipleIcon class="size-5" />
+            </span>
+            <span>
+              <span class="block font-semibold">{item.title}</span>
+              <span class="mt-1 block text-sm text-muted">{item.text}</span>
+            </span>
+          </li>
+        );
+      })}
     </ul>
   </section>
 </Base>
