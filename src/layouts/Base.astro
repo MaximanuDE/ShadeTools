@@ -90,7 +90,7 @@ const appleTouch = (await getImage({ src: logo, width: 180, height: 180, format:
       {d.a11y.skipToContent}
     </a>
     <Header lang={lang} path={path} />
-    <main id="main" class="flex-1">
+    <main id="main" class="flex flex-1 flex-col">
       <slot />
     </main>
     <Footer lang={lang} />
