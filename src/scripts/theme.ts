@@ -22,15 +22,40 @@ function apply(next: Theme) {
   }
 }
 
+/** Radius that covers the whole viewport from (x, y). */
+const coverRadius = (x: number, y: number) => Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+
+function toggle(button: HTMLElement) {
+  const next: Theme = effectiveTheme() === 'dark' ? 'light' : 'dark';
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!document.startViewTransition || reduce) {
+    apply(next);
+    return;
+  }
+
+  // The new theme grows as a circle out of the button.
+  const rect = button.getBoundingClientRect();
+  const x = rect.left + rect.width / 2;
+  const y = rect.top + rect.height / 2;
+  const radius = coverRadius(x, y);
+
+  // Marks the transition so CSS swaps the default crossfade for the reveal
+  // and lets the incoming sun/moon icon spin in.
+  root.toggleAttribute('data-theme-switching', true);
+  const transition = document.startViewTransition(() => apply(next));
+
+  transition.ready
+    .then(() => {
+      root.animate(
+        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+        { duration: 560, easing: 'cubic-bezier(0.65, 0, 0.35, 1)', pseudoElement: '::view-transition-new(root)' },
+      );
+    })
+    // The animation can be skipped (e.g. tab hidden mid-transition); the theme still applies.
+    .catch(() => {});
+  transition.finished.finally(() => root.removeAttribute('data-theme-switching'));
+}
+
 for (const button of document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]')) {
-  button.addEventListener('click', () => {
-    const next: Theme = effectiveTheme() === 'dark' ? 'light' : 'dark';
-    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (document.startViewTransition && !reduce) {
-      // The animation can be skipped (e.g. tab hidden mid-transition); the theme still applies.
-      document.startViewTransition(() => apply(next)).ready.catch(() => {});
-    } else {
-      apply(next);
-    }
-  });
+  button.addEventListener('click', () => toggle(button));
 }

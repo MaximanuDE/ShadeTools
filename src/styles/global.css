@@ -104,6 +104,28 @@
   animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+/* Theme switch: circular reveal from the toggle (clip-path animated in scripts/theme.ts). */
+html[data-theme-switching]::view-transition-old(root),
+html[data-theme-switching]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+/* Keep tool glyphs in the root snapshot so they don't float above the reveal. */
+html[data-theme-switching] [data-vt] {
+  view-transition-name: none;
+}
+/* The incoming sun/moon spins in (it starts once it switches from hidden to shown). */
+html[data-theme-switching] [data-theme-toggle] svg {
+  animation: theme-icon-in 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes theme-icon-in {
+  from {
+    opacity: 0;
+    rotate: -120deg;
+    scale: 0.4;
+  }
+}
+
 /* Tool icon morphs from its homepage card into the tool page header. */
 [data-vt='glyph-password-generator'] {
   view-transition-name: glyph-password-generator;
