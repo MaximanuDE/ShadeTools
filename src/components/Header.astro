@@ -17,7 +17,7 @@ const d = t(lang);
 const current = Astro.url.pathname;
 ---
 
-<header class="sticky top-0 z-40 border-b border-line/80 bg-bg/80 backdrop-blur-xl backdrop-saturate-150">
+<header class="scroll-header sticky top-0 z-40 border-b border-line/80 bg-bg/80 backdrop-blur-xl backdrop-saturate-150">
   <div class="container-page flex h-16 items-center gap-3">
     <a href={localizePath(lang, '/')} class="group mr-auto flex items-center gap-2.5 rounded-lg" aria-label={`${d.meta.siteName} — ${d.nav.home}`}>
       <Logo class="size-7 transition-transform duration-500 ease-out-expo group-hover:rotate-90" />
@@ -78,6 +78,7 @@ const current = Astro.url.pathname;
             <a
               href={localizePath(code, path)}
               hreflang={languages[code].htmlLang}
+              data-lang-switch={code}
               lang={languages[code].htmlLang}
               aria-current={code === lang ? 'true' : undefined}
               title={languages[code].label}

@@ -38,13 +38,16 @@ npm run deploy    # build + wrangler deploy
 ```
 src/
 ├── i18n/           en.ts / de.ts dictionaries + path helpers (English at /, German at /de/)
-├── data/tools.ts   tool registry: id, category, icon, swatch colors
+├── data/           tools.ts (registry: id, category, icon, swatch) and og.ts (OG image per page)
 ├── lib/            pure logic: password, fancy (Unicode styles), hash (MD5/SHA/UUID), color (RGB/HSL/OKLab), minecraft
 ├── scripts/        browser glue: theme toggle, copy buttons, color-stop editor, preview stage
 ├── components/     Header, Footer, HomePage, NotFound, ui/*, mc/* (shared Minecraft controls), tools/*
 ├── layouts/        Base (head, SEO, hreflang, fonts) and ToolLayout (tool page header)
 ├── pages/[...lang]/ one file per page, rendered for both languages via getStaticPaths
-└── styles/global.css  design tokens + component classes (Tailwind v4 @theme)
+├── pages/og/       Open Graph images (Satori → resvg → sharp JPEG) generated at build time
+├── assets/og-fonts/ TTF fonts for the OG images (OFL)
+└── styles/global.css  design tokens, component classes, view/scroll-driven animations
+worker/index.ts     edge language detection for "/" (Accept-Language → /de/)
 ```
 
 **Adding a tool:** add its id to `src/data/tools.ts`, its strings to both dictionaries (`tools.<id>` + any tool strings), a component in `src/components/tools/`, and a page in `src/pages/[...lang]/<id>.astro`.
@@ -55,7 +58,7 @@ Follows the OS (`prefers-color-scheme`) by default. The header button flips ligh
 
 ## Deploying to Cloudflare
 
-Deployed as a **Worker with static assets** (no Worker script; `wrangler.jsonc` points at `dist/`).
+Deployed as a **Worker with static assets** (`wrangler.jsonc` points at `dist/`). The Worker script (`worker/index.ts`) runs only for `/`: browsers preferring German are sent to `/de/` with a 302, unless the `lang` cookie (set by the language switch) or a same-site referer says otherwise. Every other path is served straight from the assets.
 With Workers Builds (Git integration): build command `npm run build`, deploy command `npx wrangler deploy`, and set `NODE_VERSION` to `22.23.4` or newer (Astro 7 requires it). The Worker name in the dashboard must match `name` in `wrangler.jsonc` (`shadetools`).
 From the CLI: `npm run deploy`.
 

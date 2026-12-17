@@ -32,7 +32,7 @@ const p = d.toolsPage;
           <h2 class="eyebrow mb-4">{d.categories[category]}</h2>
           <ul class="grid gap-4 md:grid-cols-2">
             {toolsByCategory(category).map((tool) => (
-              <li>
+              <li class="reveal">
                 <a
                   href={localizePath(lang, toolPath(tool.id))}
                   class="group card flex h-full items-start gap-5 p-5 transition-[border-color,translate,box-shadow] duration-300 hover:-translate-y-0.5 hover:border-line-strong hover:shadow-pop sm:p-6"

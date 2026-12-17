@@ -21,6 +21,8 @@
     "tailwindcss": "^4.3.5"
   },
   "devDependencies": {
+    "@resvg/resvg-js": "^2.6.2",
+    "satori": "^0.67.0",
     "typescript": "^7.0.2",
     "wrangler": "^4.175.0"
   }

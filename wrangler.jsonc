@@ -3,13 +3,17 @@
   // Must match the Worker's name in the Cloudflare dashboard (Workers Builds checks this).
   "name": "shadetools",
   "compatibility_date": "2026-12-01",
-  // Static-only Worker: no script, Cloudflare serves the Astro build output directly.
-  // public/_headers and public/_redirects end up in dist/ and are applied here too.
+  // Tiny edge script: sends German browsers from / to /de/ (see worker/index.ts).
+  "main": "./worker/index.ts",
   "assets": {
     "directory": "./dist",
+    "binding": "ASSETS",
+    // Only the homepage runs the Worker first; everything else is served as a static file.
+    "run_worker_first": ["/"],
     // /de/unknown → /de/404.html, everything else → /404.html (nearest 404 page wins).
     "not_found_handling": "404-page",
     // /password-generator → /password-generator/ (matches the canonical URLs).
     "html_handling": "auto-trailing-slash"
-  }
+  },
+  "observability": { "enabled": false }
 }
