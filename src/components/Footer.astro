@@ -1,5 +1,5 @@
 ---
-import { ArrowUpRight } from '@lucide/astro';
+import { ArrowUpRight, Download } from '@lucide/astro';
 import Logo from './ui/Logo.astro';
 import { t, type Lang } from '../i18n';
 
@@ -26,6 +26,13 @@ const links = [
       </p>
     </div>
     <ul class="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+      <!-- Shown only when the browser offers installation (see scripts/install.ts). -->
+      <li data-install-app hidden>
+        <button type="button" class="inline-flex cursor-pointer items-center gap-1.5 font-medium text-accent hover:text-accent-strong">
+          <Download class="size-3.5" />
+          {d.footer.install}
+        </button>
+      </li>
       <li>
         <a href="https://maximanu.de/" class="inline-flex items-center gap-1 text-ink-2 hover:text-accent">
           {d.footer.madeBy}

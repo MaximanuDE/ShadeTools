@@ -31,6 +31,7 @@ export const en = {
     madeBy: 'Made by Maximanu.DE',
     imprint: 'Imprint',
     privacy: 'Privacy',
+    install: 'Install app',
   },
   home: {
     eyebrow: 'Local · private · instant',

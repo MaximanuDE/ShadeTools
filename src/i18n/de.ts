@@ -33,6 +33,7 @@ export const de: typeof en = {
     madeBy: 'Ein Projekt von Maximanu.DE',
     imprint: 'Impressum',
     privacy: 'Datenschutz',
+    install: 'App installieren',
   },
   home: {
     eyebrow: 'Lokal · privat · sofort',

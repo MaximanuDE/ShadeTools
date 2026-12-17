@@ -40,12 +40,12 @@ src/
 ├── i18n/           en.ts / de.ts dictionaries + path helpers (English at /, German at /de/)
 ├── data/           tools.ts (registry: id, category, icon, swatch)
 ├── lib/            pure logic: password, fancy (Unicode styles), hash (MD5/SHA/UUID), color (RGB/HSL/OKLab), minecraft
-├── scripts/        browser glue: theme toggle, copy buttons, color-stop editor, preview stage
+├── scripts/        browser glue: theme toggle, copy buttons, language cookie, install button, color-stop editor, preview stage
 ├── components/     Header, Footer, HomePage, NotFound, ui/*, mc/* (shared Minecraft controls), tools/*
 ├── layouts/        Base (head, SEO, hreflang, fonts) and ToolLayout (tool page header)
 ├── pages/[...lang]/ one file per page, rendered for both languages via getStaticPaths
 ├── assets/logo.png og:image and app icons (192/512/180 px via getImage())
-├── pages/[...lang]/manifest.webmanifest.ts  web app manifest per language (installable, no service worker)
+├── pages/[...lang]/manifest.webmanifest.ts  web app manifest per language: icons, shortcuts, launch handler (installable PWA, no service worker / offline by design)
 └── styles/global.css  design tokens, component classes, view/scroll-driven animations
 worker/index.ts     edge language detection for "/" (Accept-Language → /de/)
 ```

@@ -5,7 +5,6 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { languages, langs, localizePath, t, type Lang } from '../i18n';
 import logo from '../assets/logo.png';
-import { appIcons } from '../data/app-icons';
 
 interface Props {
   lang: Lang;
@@ -23,7 +22,8 @@ const canonical = new URL(localizePath(lang, path), site).href;
 // Social preview image: the logo (src/assets/logo.png), resized to 512 × 512 at build time.
 const ogLogo = await getImage({ src: logo, width: 512, height: 512, format: 'png' });
 const ogImage = new URL(ogLogo.src, site).href;
-const { appleTouch } = await appIcons();
+// iOS ignores the manifest icons and uses the apple-touch-icon (180 × 180).
+const appleTouch = (await getImage({ src: logo, width: 180, height: 180, format: 'png' })).src;
 ---
 
 <!doctype html>
@@ -100,6 +100,7 @@ const { appleTouch } = await appIcons();
       import '../scripts/theme';
       import '../scripts/copy';
       import '../scripts/lang';
+      import '../scripts/install';
     </script>
   </body>
 </html>
