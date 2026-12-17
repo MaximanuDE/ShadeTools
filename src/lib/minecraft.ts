@@ -31,13 +31,7 @@ const bare = (hex: string) => hex.replace('#', '').toUpperCase();
  * repeated after each color instead of once at the start.
  */
 function colorCodeOutput(chars: string[], colors: Colors, fmt: Formatting, prefix: string, token: (hex: string) => string) {
-  const codes = [
-    fmt.bold && 'l',
-    fmt.italic && 'o',
-    fmt.underline && 'n',
-    fmt.strikethrough && 'm',
-    fmt.obfuscate && 'k',
-  ]
+  const codes = [fmt.bold && 'l', fmt.italic && 'o', fmt.underline && 'n', fmt.strikethrough && 'm', fmt.obfuscate && 'k']
     .filter(Boolean)
     .map((c) => prefix + c)
     .join('');
@@ -55,11 +49,9 @@ function colorCodeOutput(chars: string[], colors: Colors, fmt: Formatting, prefi
 const legacy = (chars: string[], colors: Colors, fmt: Formatting, prefix: '§' | '&') =>
   colorCodeOutput(chars, colors, fmt, prefix, (hex) => prefix + 'x' + [...hex].map((d) => prefix + d).join(''));
 
-const flatHex = (chars: string[], colors: Colors, fmt: Formatting) =>
-  colorCodeOutput(chars, colors, fmt, '&', (hex) => `&#${hex}`);
+const flatHex = (chars: string[], colors: Colors, fmt: Formatting) => colorCodeOutput(chars, colors, fmt, '&', (hex) => `&#${hex}`);
 
-const shortHexTag = (chars: string[], colors: Colors, fmt: Formatting) =>
-  colorCodeOutput(chars, colors, fmt, '&', (hex) => `<#${hex}>`);
+const shortHexTag = (chars: string[], colors: Colors, fmt: Formatting) => colorCodeOutput(chars, colors, fmt, '&', (hex) => `<#${hex}>`);
 
 function bbcode(chars: string[], colors: Colors, fmt: Formatting): string {
   let out = chars
@@ -213,9 +205,7 @@ export function buildAnimation({ text, stops, mode, band, style }: AnimationInpu
       const solid = at(easedStep(n, totalSteps) / totalSteps);
       segmentColors = segments.map(() => solid);
     } else {
-      segmentColors = segments.map((seg, i) =>
-        isBlank(seg.join('')) ? null : at(easedStep(n + i, totalSteps) / totalSteps),
-      );
+      segmentColors = segments.map((seg, i) => (isBlank(seg.join('')) ? null : at(easedStep(n + i, totalSteps) / totalSteps)));
     }
     frames.push(segments.flatMap((seg, i) => seg.map(() => segmentColors[i] ?? null)));
   }

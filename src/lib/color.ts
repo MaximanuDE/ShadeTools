@@ -22,14 +22,25 @@ export function hexToRgb(hex: string): Vec3 {
 }
 
 export function rgbToHex([r, g, b]: Vec3): string {
-  return `#${[r, g, b].map((n) => Math.round(clamp(n, 0, 255)).toString(16).padStart(2, '0')).join('')}`;
+  return `#${[r, g, b]
+    .map((n) =>
+      Math.round(clamp(n, 0, 255))
+        .toString(16)
+        .padStart(2, '0'),
+    )
+    .join('')}`;
 }
 
 /* ---------------------------------------------------------------- HSL */
 function rgbToHsl([r8, g8, b8]: Vec3): Vec3 {
-  const r = r8 / 255, g = g8 / 255, b = b8 / 255;
-  const max = Math.max(r, g, b), min = Math.min(r, g, b), delta = max - min;
-  let h = 0, s = 0;
+  const r = r8 / 255,
+    g = g8 / 255,
+    b = b8 / 255;
+  const max = Math.max(r, g, b),
+    min = Math.min(r, g, b),
+    delta = max - min;
+  let h = 0,
+    s = 0;
   const l = (max + min) / 2;
   if (delta !== 0) {
     s = l > 0.5 ? delta / (2 - max - min) : delta / (max + min);
@@ -41,7 +52,9 @@ function rgbToHsl([r8, g8, b8]: Vec3): Vec3 {
 }
 
 function hslToRgb([h360, s100, l100]: Vec3): Vec3 {
-  const h = h360 / 360, s = s100 / 100, l = l100 / 100;
+  const h = h360 / 360,
+    s = s100 / 100,
+    l = l100 / 100;
   if (s === 0) return [l * 255, l * 255, l * 255];
   const hue2rgb = (p: number, q: number, t: number) => {
     if (t < 0) t += 1;
@@ -71,7 +84,9 @@ const toLinear = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055
 const toGamma = (c: number) => (c <= 0.0031308 ? c * 12.92 : 1.055 * c ** (1 / 2.4) - 0.055);
 
 function rgbToOklab([r8, g8, b8]: Vec3): Vec3 {
-  const r = toLinear(r8 / 255), g = toLinear(g8 / 255), b = toLinear(b8 / 255);
+  const r = toLinear(r8 / 255),
+    g = toLinear(g8 / 255),
+    b = toLinear(b8 / 255);
   const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
   const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
   const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);

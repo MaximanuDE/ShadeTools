@@ -33,15 +33,13 @@ const links = [
           <Icon svg={ArrowUpRight} class="size-3.5" />
         </a>
       </li>
-      {
-        links.map((link) => (
-          <li>
-            <a href={link.href} class="text-ink-2 hover:text-accent">
-              {link.label}
-            </a>
-          </li>
-        ))
-      }
+      {links.map((link) => (
+        <li>
+          <a href={link.href} class="text-ink-2 hover:text-accent">
+            {link.label}
+          </a>
+        </li>
+      ))}
     </ul>
   </div>
 </footer>

@@ -5,6 +5,7 @@
 - Tool logic belongs in `src/lib/*.ts` (pure, testable); DOM wiring in the component's `<script>`.
 - Scroll-driven animations: write `animation-name` / `-timing-function` / `-fill-mode` / `-timeline` as longhands. The CSS minifier merges an `animation` shorthand plus `animation-timeline` into one declaration Chrome rejects.
 - Deployed as a Cloudflare Worker with static assets; `worker/index.ts` only handles `/` (language redirect). OG images come from `src/pages/og/[lang]/[page].jpg.ts`; add new pages to `src/data/og.ts`.
+- Formatting: Prettier (`npm run format`); CI fails on `npm run format:check`. Large lookup tables use `// prettier-ignore`.
 - `npm run check` type-checks `.ts` files with TypeScript 7; `npm run build` must pass before deploying.
 
 ## Development

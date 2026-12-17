@@ -31,24 +31,64 @@ const styles = Object.entries(a.styles) as [string, string][];
   <McControls lang={lang} maxLength={80}>
     <div class="grid gap-5 sm:grid-cols-2">
       <div class="grid gap-2.5 sm:col-span-2">
-        <label for="anim-style" class="label">{a.style}</label>
+        <label for="anim-style" class="label">
+          {a.style}
+        </label>
         <select id="anim-style" class="input">
-          {styles.map(([value, label]) => <option value={value}>{label}</option>)}
+          {styles.map(([value, label]) => (
+            <option value={value}>{label}</option>
+          ))}
         </select>
       </div>
       <div class="grid gap-2.5">
-        <label for="anim-band" class="label">{a.band}</label>
-        <input id="anim-band" type="number" class="input font-mono" min="1" max="10" value="1" inputmode="numeric" aria-describedby="anim-band-hint" />
-        <p id="anim-band-hint" class="hint">{a.bandHint}</p>
+        <label for="anim-band" class="label">
+          {a.band}
+        </label>
+        <input
+          id="anim-band"
+          type="number"
+          class="input font-mono"
+          min="1"
+          max="10"
+          value="1"
+          inputmode="numeric"
+          aria-describedby="anim-band-hint"
+        />
+        <p id="anim-band-hint" class="hint">
+          {a.bandHint}
+        </p>
       </div>
       <div class="grid gap-2.5">
-        <label for="anim-interval" class="label">{a.interval}</label>
-        <input id="anim-interval" type="number" class="input font-mono" min="1" max="1000" value="2" inputmode="numeric" aria-describedby="anim-interval-hint" />
-        <p id="anim-interval-hint" class="hint">{a.intervalHint}</p>
+        <label for="anim-interval" class="label">
+          {a.interval}
+        </label>
+        <input
+          id="anim-interval"
+          type="number"
+          class="input font-mono"
+          min="1"
+          max="1000"
+          value="2"
+          inputmode="numeric"
+          aria-describedby="anim-interval-hint"
+        />
+        <p id="anim-interval-hint" class="hint">
+          {a.intervalHint}
+        </p>
       </div>
       <div class="grid gap-2.5 sm:col-span-2">
-        <label for="anim-name" class="label">{a.name}</label>
-        <input id="anim-name" type="text" class="input font-mono" maxlength="40" value="gradient" placeholder="gradient" spellcheck="false" />
+        <label for="anim-name" class="label">
+          {a.name}
+        </label>
+        <input
+          id="anim-name"
+          type="text"
+          class="input font-mono"
+          maxlength="40"
+          value="gradient"
+          placeholder="gradient"
+          spellcheck="false"
+        />
       </div>
     </div>
   </McControls>
@@ -59,9 +99,20 @@ const styles = Object.entries(a.styles) as [string, string][];
         <p class="eyebrow">{m.preview}</p>
         <div class="flex items-center gap-2">
           <span id="anim-counter" class="hint tabular-nums"></span>
-          <button type="button" id="anim-toggle" class="icon-btn size-8 rounded-lg" aria-pressed="true" aria-label={a.pause} title={a.pause}>
-            <span class="when-playing"><Icon svg={Pause} class="size-4" /></span>
-            <span class="when-paused hidden"><Icon svg={Play} class="size-4" /></span>
+          <button
+            type="button"
+            id="anim-toggle"
+            class="icon-btn size-8 rounded-lg"
+            aria-pressed="true"
+            aria-label={a.pause}
+            title={a.pause}
+          >
+            <span class="when-playing">
+              <Icon svg={Pause} class="size-4" />
+            </span>
+            <span class="when-paused hidden">
+              <Icon svg={Play} class="size-4" />
+            </span>
           </button>
         </div>
       </div>
@@ -72,7 +123,9 @@ const styles = Object.entries(a.styles) as [string, string][];
     <div class="card grid gap-4 p-5 sm:p-6">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <span class="flex items-baseline gap-3">
-          <span id="mc-output-label" class="font-display text-lg font-bold">{a.output}</span>
+          <span id="mc-output-label" class="font-display text-lg font-bold">
+            {a.output}
+          </span>
           <span id="anim-frames" class="hint"></span>
         </span>
         <div class="flex items-center gap-2">
@@ -80,7 +133,11 @@ const styles = Object.entries(a.styles) as [string, string][];
           <CopyButton lang={lang} from="#mc-output" class="py-2" />
         </div>
       </div>
-      <output id="mc-output" aria-labelledby="mc-output-label" class="output max-h-96 text-[0.8rem] break-normal whitespace-pre" data-placeholder={a.outputPlaceholder}
+      <output
+        id="mc-output"
+        aria-labelledby="mc-output-label"
+        class="output max-h-96 text-[0.8rem] break-normal whitespace-pre"
+        data-placeholder={a.outputPlaceholder}
       ></output>
       <p id="mc-note" class="text-sm text-muted"></p>
       <p class="border-t border-line pt-4 text-sm text-muted">{a.tabNote}</p>
@@ -131,10 +188,13 @@ const styles = Object.entries(a.styles) as [string, string][];
     clearInterval(timer);
     if (!playing || !animation || animation.frames.length < 2) return;
     // 1 game tick = 50 ms, same timing TAB uses for change-interval.
-    timer = window.setInterval(() => {
-      frameIndex = (frameIndex + 1) % animation!.frames.length;
-      showFrame();
-    }, Math.max(50, intervalTicks * 50));
+    timer = window.setInterval(
+      () => {
+        frameIndex = (frameIndex + 1) % animation!.frames.length;
+        showFrame();
+      },
+      Math.max(50, intervalTicks * 50),
+    );
   }
 
   function setPlaying(next: boolean) {

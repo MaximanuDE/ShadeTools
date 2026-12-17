@@ -75,12 +75,15 @@ const combine =
 
 /* ------------------------------------------------------------- tables */
 
+// Lookup tables stay compact (prettier-ignore): rows are easier to scan than one entry per line.
+// prettier-ignore
 const SMALL_CAPS: Record<string, string> = {
   a: 'ᴀ', b: 'ʙ', c: 'ᴄ', d: 'ᴅ', e: 'ᴇ', f: 'ꜰ', g: 'ɢ', h: 'ʜ', i: 'ɪ',
   j: 'ᴊ', k: 'ᴋ', l: 'ʟ', m: 'ᴍ', n: 'ɴ', o: 'ᴏ', p: 'ᴘ', q: 'ꞯ', r: 'ʀ',
   s: 'ꜱ', t: 'ᴛ', u: 'ᴜ', v: 'ᴠ', w: 'ᴡ', y: 'ʏ', z: 'ᴢ',
 };
 
+// prettier-ignore
 const SUPERSCRIPT: Record<string, string> = {
   a: 'ᵃ', b: 'ᵇ', c: 'ᶜ', d: 'ᵈ', e: 'ᵉ', f: 'ᶠ', g: 'ᵍ', h: 'ʰ', i: 'ⁱ', j: 'ʲ',
   k: 'ᵏ', l: 'ˡ', m: 'ᵐ', n: 'ⁿ', o: 'ᵒ', p: 'ᵖ', q: 'ᑫ', r: 'ʳ', s: 'ˢ', t: 'ᵗ',
@@ -91,6 +94,7 @@ const SUPERSCRIPT: Record<string, string> = {
   '+': '⁺', '-': '⁻', '=': '⁼', '(': '⁽', ')': '⁾',
 };
 
+// prettier-ignore
 const SUBSCRIPT: Record<string, string> = {
   a: 'ₐ', e: 'ₑ', h: 'ₕ', i: 'ᵢ', j: 'ⱼ', k: 'ₖ', l: 'ₗ', m: 'ₘ', n: 'ₙ', o: 'ₒ',
   p: 'ₚ', r: 'ᵣ', s: 'ₛ', t: 'ₜ', u: 'ᵤ', v: 'ᵥ', x: 'ₓ',
@@ -98,6 +102,7 @@ const SUBSCRIPT: Record<string, string> = {
   '+': '₊', '-': '₋', '=': '₌', '(': '₍', ')': '₎',
 };
 
+// prettier-ignore
 const UPSIDE_DOWN: Record<string, string> = {
   a: 'ɐ', b: 'q', c: 'ɔ', d: 'p', e: 'ǝ', f: 'ɟ', g: 'ƃ', h: 'ɥ', i: 'ᴉ', j: 'ɾ',
   k: 'ʞ', l: 'l', m: 'ɯ', n: 'u', o: 'o', p: 'd', q: 'b', r: 'ɹ', s: 's', t: 'ʇ',
@@ -184,9 +189,7 @@ export const FANCY_STYLES: FancyStyle[] = [
   {
     id: 'doubleStruck',
     group: 'classic',
-    convert: text(
-      mathAlphabet(0x1d538, 0x1d7d8, { C: 0x2102, H: 0x210d, N: 0x2115, P: 0x2119, Q: 0x211a, R: 0x211d, Z: 0x2124 }),
-    ),
+    convert: text(mathAlphabet(0x1d538, 0x1d7d8, { C: 0x2102, H: 0x210d, N: 0x2115, P: 0x2119, Q: 0x211a, R: 0x211d, Z: 0x2124 })),
   },
   // Script & Fraktur
   {
@@ -194,8 +197,17 @@ export const FANCY_STYLES: FancyStyle[] = [
     group: 'script',
     convert: text(
       mathAlphabet(0x1d49c, undefined, {
-        B: 0x212c, E: 0x2130, F: 0x2131, H: 0x210b, I: 0x2110, L: 0x2112, M: 0x2133, R: 0x211b,
-        e: 0x212f, g: 0x210a, o: 0x2134,
+        B: 0x212c,
+        E: 0x2130,
+        F: 0x2131,
+        H: 0x210b,
+        I: 0x2110,
+        L: 0x2112,
+        M: 0x2133,
+        R: 0x211b,
+        e: 0x212f,
+        g: 0x210a,
+        o: 0x2134,
       }),
     ),
   },

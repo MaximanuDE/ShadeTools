@@ -2,8 +2,7 @@ export const en = {
   meta: {
     siteName: 'ShadeTools',
     homeTitle: 'ShadeTools — Small tools that stay in your browser',
-    homeDescription:
-      'Small, focused browser tools that run entirely on your device. No accounts, no tracking, no servers.',
+    homeDescription: 'Small, focused browser tools that run entirely on your device. No accounts, no tracking, no servers.',
   },
   a11y: {
     skipToContent: 'Skip to content',
@@ -67,8 +66,7 @@ export const en = {
     'password-generator': {
       name: 'Password Generator',
       short: 'Random passwords & passphrases',
-      description:
-        'Random passwords or readable passphrases from a cryptographically secure source, with a strength estimate.',
+      description: 'Random passwords or readable passphrases from a cryptographically secure source, with a strength estimate.',
       metaTitle: 'Password Generator — secure, local, free | ShadeTools',
       metaDescription:
         'Generate strong random passwords or readable passphrases directly in your browser using crypto.getRandomValues. Entropy estimate, no tracking, nothing leaves your device.',
@@ -87,8 +85,7 @@ export const en = {
     'hash-uuid-generator': {
       name: 'Hash & UUID Generator',
       short: 'MD5, SHA & UUID v4/v7',
-      description:
-        'MD5, SHA-1, SHA-256, SHA-384 and SHA-512 for text or files, plus UUID v4 and v7 in bulk — computed locally.',
+      description: 'MD5, SHA-1, SHA-256, SHA-384 and SHA-512 for text or files, plus UUID v4 and v7 in bulk — computed locally.',
       metaTitle: 'Hash & UUID Generator — MD5, SHA-256, UUID v4/v7 | ShadeTools',
       metaDescription:
         'Calculate MD5, SHA-1, SHA-256, SHA-384 and SHA-512 checksums of text or files and generate UUID v4 or v7 in bulk. Runs locally — files never leave your device.',
@@ -97,8 +94,7 @@ export const en = {
     'minecraft-gradient-generator': {
       name: 'Gradient Generator',
       short: 'Multi-color hex gradients',
-      description:
-        'Multi-color hex gradients with RGB, HSL or OKLab blending and formatting — for MOTDs, tab lists and plugin messages.',
+      description: 'Multi-color hex gradients with RGB, HSL or OKLab blending and formatting — for MOTDs, tab lists and plugin messages.',
       metaTitle: 'Minecraft Gradient Generator — MiniMessage, & and § codes | ShadeTools',
       metaDescription:
         'Create Minecraft hex color gradients with unlimited color stops and RGB, HSL or OKLab blending. Export as MiniMessage, legacy &/§ codes, JSON or BBCode.',
@@ -221,7 +217,8 @@ export const en = {
     braces: '{ } Braces',
     generate: 'Generate',
     uuidOutput: 'Generated UUIDs',
-    uuidNote: 'v4 is fully random (122 bits). v7 starts with the current time in milliseconds, so it sorts by creation date — handy as a database key.',
+    uuidNote:
+      'v4 is fully random (122 bits). v7 starts with the current time in milliseconds, so it sorts by creation date — handy as a database key.',
   },
   mc: {
     text: 'Your text',
@@ -292,8 +289,7 @@ export const en = {
     output: 'animations.yml block',
     outputPlaceholder: 'Type something to generate the animation',
     previewPlaceholder: 'Type something to preview the animation',
-    tabNote:
-      'Paste this block into TAB’s animations.yml, or use just the texts: lines in any config that reads frames the same way.',
+    tabNote: 'Paste this block into TAB’s animations.yml, or use just the texts: lines in any config that reads frames the same way.',
     formatNotes: {
       minimessage:
         'For TAB with MiniMessage support enabled. Each frame is one <gradient> tag with shifted stops (or <color> for full-text cycle), so Adventure renders the scan itself.',

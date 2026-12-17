@@ -15,7 +15,7 @@
     // /de/unknown → /de/404.html, everything else → /404.html (nearest 404 page wins).
     "not_found_handling": "404-page",
     // /password-generator → /password-generator/ (matches the canonical URLs).
-    "html_handling": "auto-trailing-slash"
+    "html_handling": "auto-trailing-slash",
   },
-  "observability": { "enabled": false }
+  "observability": { "enabled": false },
 }

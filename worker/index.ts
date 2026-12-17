@@ -23,7 +23,12 @@ export function pickLanguage(header: string | null): Lang {
     .split(',')
     .map((part, index) => {
       const [tag = '', ...params] = part.trim().toLowerCase().split(';');
-      const q = Number(params.find((p) => p.trim().startsWith('q='))?.trim().slice(2) ?? 1);
+      const q = Number(
+        params
+          .find((p) => p.trim().startsWith('q='))
+          ?.trim()
+          .slice(2) ?? 1,
+      );
       return { lang: tag.split('-')[0] as Lang, q: Number.isFinite(q) ? q : 0, index };
     })
     .filter((entry) => entry.q > 0 && SUPPORTED.includes(entry.lang))

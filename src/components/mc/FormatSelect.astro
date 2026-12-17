@@ -19,13 +19,13 @@ const samples: Record<string, string> = {
 };
 ---
 
-<label for="mc-format" class="sr-only">{m.format}</label>
+<label for="mc-format" class="sr-only">
+  {m.format}
+</label>
 <select id="mc-format" class="input w-auto py-2 text-sm font-medium">
-  {
-    OUTPUT_FORMATS.map((format) => (
-      <option value={format}>
-        {m.formats[format]} — {samples[format]}
-      </option>
-    ))
-  }
+  {OUTPUT_FORMATS.map((format) => (
+    <option value={format}>
+      {m.formats[format]} — {samples[format]}
+    </option>
+  ))}
 </select>

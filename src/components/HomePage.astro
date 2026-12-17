@@ -18,8 +18,7 @@ const principleIcons = [Cpu, EyeOff, Zap];
     <div
       aria-hidden="true"
       class="pointer-events-none absolute inset-0 [background-image:radial-gradient(circle_at_1px_1px,var(--c-line-strong)_1px,transparent_0)] [background-size:22px_22px] [mask-image:radial-gradient(80%_70%_at_70%_20%,black,transparent_75%)] opacity-70"
-    >
-    </div>
+    ></div>
     <div class="container-page relative pt-16 pb-16 sm:pt-24 lg:pb-24">
       <div class="animate-rise">
         <p class="eyebrow">
@@ -43,19 +42,17 @@ const principleIcons = [Cpu, EyeOff, Zap];
 
   <section class="border-t border-line bg-surface/60">
     <ul class="container-page grid divide-line py-2 sm:grid-cols-3 sm:divide-x">
-      {
-        d.home.principles.map((item, i) => (
-          <li class="reveal flex gap-4 py-6 sm:px-6 sm:first:pl-0 sm:last:pr-0">
-            <span class="grid size-10 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent">
-              <Icon svg={principleIcons[i]!} class="size-5" />
-            </span>
-            <span>
-              <span class="block font-semibold">{item.title}</span>
-              <span class="mt-1 block text-sm text-muted">{item.text}</span>
-            </span>
-          </li>
-        ))
-      }
+      {d.home.principles.map((item, i) => (
+        <li class="reveal flex gap-4 py-6 sm:px-6 sm:first:pl-0 sm:last:pr-0">
+          <span class="grid size-10 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent">
+            <Icon svg={principleIcons[i]!} class="size-5" />
+          </span>
+          <span>
+            <span class="block font-semibold">{item.title}</span>
+            <span class="mt-1 block text-sm text-muted">{item.text}</span>
+          </span>
+        </li>
+      ))}
     </ul>
   </section>
 </Base>

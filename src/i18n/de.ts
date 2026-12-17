@@ -4,8 +4,7 @@ export const de: typeof en = {
   meta: {
     siteName: 'ShadeTools',
     homeTitle: 'ShadeTools — Kleine Tools, die in deinem Browser bleiben',
-    homeDescription:
-      'Kleine, fokussierte Browser-Tools, die komplett auf deinem Gerät laufen. Kein Konto, kein Tracking, keine Server.',
+    homeDescription: 'Kleine, fokussierte Browser-Tools, die komplett auf deinem Gerät laufen. Kein Konto, kein Tracking, keine Server.',
   },
   a11y: {
     skipToContent: 'Zum Inhalt springen',
@@ -69,8 +68,7 @@ export const de: typeof en = {
     'password-generator': {
       name: 'Passwort-Generator',
       short: 'Zufällige Passwörter & Passphrasen',
-      description:
-        'Zufällige Passwörter oder gut lesbare Passphrasen aus einer kryptografisch sicheren Quelle, mit Stärke-Schätzung.',
+      description: 'Zufällige Passwörter oder gut lesbare Passphrasen aus einer kryptografisch sicheren Quelle, mit Stärke-Schätzung.',
       metaTitle: 'Passwort-Generator — sicher, lokal, kostenlos | ShadeTools',
       metaDescription:
         'Erzeuge starke Zufallspasswörter oder lesbare Passphrasen direkt im Browser mit crypto.getRandomValues. Entropie-Schätzung, kein Tracking, nichts verlässt dein Gerät.',
@@ -89,8 +87,7 @@ export const de: typeof en = {
     'hash-uuid-generator': {
       name: 'Hash- & UUID-Generator',
       short: 'MD5, SHA & UUID v4/v7',
-      description:
-        'MD5, SHA-1, SHA-256, SHA-384 und SHA-512 für Text oder Dateien, dazu UUID v4 und v7 in Mengen — lokal berechnet.',
+      description: 'MD5, SHA-1, SHA-256, SHA-384 und SHA-512 für Text oder Dateien, dazu UUID v4 und v7 in Mengen — lokal berechnet.',
       metaTitle: 'Hash- & UUID-Generator — MD5, SHA-256, UUID v4/v7 | ShadeTools',
       metaDescription:
         'Berechne MD5-, SHA-1-, SHA-256-, SHA-384- und SHA-512-Prüfsummen von Text oder Dateien und erzeuge UUID v4 oder v7 in Mengen. Läuft lokal — Dateien verlassen dein Gerät nie.',
@@ -223,7 +220,8 @@ export const de: typeof en = {
     braces: '{ } Klammern',
     generate: 'Erzeugen',
     uuidOutput: 'Erzeugte UUIDs',
-    uuidNote: 'v4 ist komplett zufällig (122 Bit). v7 beginnt mit der aktuellen Zeit in Millisekunden und sortiert sich so nach Erstellungszeit — praktisch als Datenbank-Schlüssel.',
+    uuidNote:
+      'v4 ist komplett zufällig (122 Bit). v7 beginnt mit der aktuellen Zeit in Millisekunden und sortiert sich so nach Erstellungszeit — praktisch als Datenbank-Schlüssel.',
   },
   mc: {
     text: 'Dein Text',

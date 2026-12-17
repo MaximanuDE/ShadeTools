@@ -4,6 +4,8 @@
  */
 
 /** Fixed local list of 256 words → exactly 8 bits of entropy per word. */
+// Lookup tables stay compact (prettier-ignore): rows are easier to scan than one entry per line.
+// prettier-ignore
 export const WORDLIST: readonly string[] = [
   "acorn", "adobe", "agile", "alert", "alloy", "amber", "anchor", "angle", "apple", "arbor",
   "arena", "armor", "arrow", "ashen", "aspen", "atlas", "aurora", "autumn", "avenue", "azure",

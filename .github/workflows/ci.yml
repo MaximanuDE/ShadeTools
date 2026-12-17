@@ -21,5 +21,6 @@ jobs:
           cache: npm
       - run: npm install -g npm@$(node -p "require('./package.json').packageManager.split('@')[1]")
       - run: npm ci
+      - run: npm run format:check
       - run: npm run check
       - run: npm run build

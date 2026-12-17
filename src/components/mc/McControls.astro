@@ -20,8 +20,18 @@ const modes = ['rgb', 'hsl', 'oklab'] as const;
 
 <div class="card grid content-start gap-7 p-5 sm:p-7">
   <div class="grid gap-2.5">
-    <label for="mc-text" class="label">{m.text}<span class="hint" id="mc-text-count"></span></label>
-    <input id="mc-text" type="text" class="input font-mono text-base" maxlength={maxLength} value="ShadeTools" placeholder={m.textPlaceholder} />
+    <label for="mc-text" class="label">
+      {m.text}
+      <span class="hint" id="mc-text-count"></span>
+    </label>
+    <input
+      id="mc-text"
+      type="text"
+      class="input font-mono text-base"
+      maxlength={maxLength}
+      value="ShadeTools"
+      placeholder={m.textPlaceholder}
+    />
   </div>
 
   <div class="grid gap-3" data-stops>
@@ -52,15 +62,13 @@ const modes = ['rgb', 'hsl', 'oklab'] as const;
   <fieldset class="grid gap-3">
     <legend class="label mb-3">{m.mode}</legend>
     <div class="segmented">
-      {
-        modes.map((mode) => (
-          <label>
-            <input type="radio" name="mc-mode" value={mode} checked={mode === 'oklab'} />
-            <span>{m.modes[mode].label}</span>
-            <small class="max-sm:hidden">{m.modes[mode].hint}</small>
-          </label>
-        ))
-      }
+      {modes.map((mode) => (
+        <label>
+          <input type="radio" name="mc-mode" value={mode} checked={mode === 'oklab'} />
+          <span>{m.modes[mode].label}</span>
+          <small class="max-sm:hidden">{m.modes[mode].hint}</small>
+        </label>
+      ))}
     </div>
   </fieldset>
 
@@ -69,23 +77,21 @@ const modes = ['rgb', 'hsl', 'oklab'] as const;
   <fieldset class="grid gap-3">
     <legend class="label mb-3">{m.formatting}</legend>
     <div class="flex flex-wrap gap-2">
-      {
-        FORMATTING_KEYS.map((key) => (
-          <label class="chip">
-            <input type="checkbox" name={`fmt-${key}`} />
-            <span
-              class:list={{
-                'font-bold': key === 'bold',
-                italic: key === 'italic',
-                underline: key === 'underline',
-                'line-through': key === 'strikethrough',
-              }}
-            >
-              {m.fmt[key]}
-            </span>
-          </label>
-        ))
-      }
+      {FORMATTING_KEYS.map((key) => (
+        <label class="chip">
+          <input type="checkbox" name={`fmt-${key}`} />
+          <span
+            class:list={{
+              'font-bold': key === 'bold',
+              italic: key === 'italic',
+              underline: key === 'underline',
+              'line-through': key === 'strikethrough',
+            }}
+          >
+            {m.fmt[key]}
+          </span>
+        </label>
+      ))}
     </div>
   </fieldset>
 </div>

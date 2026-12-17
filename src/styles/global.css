@@ -38,7 +38,8 @@
   --c-good: light-dark(#4a8a12, #a6e05a);
   --c-stage: #0e0e11;
 
-  --shadow-pop: light-dark(0 1px 0 rgb(0 0 0 / 0.04), 0 1px 0 rgb(255 255 255 / 0.03)),
+  --shadow-pop:
+    light-dark(0 1px 0 rgb(0 0 0 / 0.04), 0 1px 0 rgb(255 255 255 / 0.03)),
     0 24px 48px -24px light-dark(rgb(30 20 10 / 0.25), rgb(0 0 0 / 0.7));
 }
 
@@ -422,7 +423,9 @@ html[data-theme-switching] [data-theme-toggle] svg {
     background-image:
       radial-gradient(circle at 1px 1px, rgb(255 255 255 / 0.06) 1px, transparent 0),
       radial-gradient(120% 80% at 50% 0%, rgb(255 255 255 / 0.06), transparent 60%);
-    background-size: 14px 14px, 100% 100%;
+    background-size:
+      14px 14px,
+      100% 100%;
     & span {
       text-shadow: 0.09em 0.09em 0 rgb(0 0 0 / 0.55);
     }

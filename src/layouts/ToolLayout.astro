@@ -21,9 +21,17 @@ const copy = d.tools[id];
   <section class="container-page pt-10 pb-8 sm:pt-14">
     <nav aria-label="Breadcrumb" class="mb-6 font-mono text-xs text-muted">
       <ol class="flex flex-wrap items-center gap-1.5">
-        <li><a href={localizePath(lang, '/')} class="hover:text-accent">ShadeTools</a></li>
+        <li>
+          <a href={localizePath(lang, '/')} class="hover:text-accent">
+            ShadeTools
+          </a>
+        </li>
         <li aria-hidden="true">/</li>
-        <li><a href={`${localizePath(lang, '/tools/')}#${tool.category}`} class="hover:text-accent">{d.categories[tool.category]}</a></li>
+        <li>
+          <a href={`${localizePath(lang, '/tools/')}#${tool.category}`} class="hover:text-accent">
+            {d.categories[tool.category]}
+          </a>
+        </li>
       </ol>
     </nav>
     <div class="flex flex-col gap-5 sm:flex-row sm:items-start">

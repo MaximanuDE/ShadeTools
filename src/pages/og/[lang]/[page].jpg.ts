@@ -1,13 +1,13 @@
 /**
- * Open Graph images, rendered once at build time: Satori lays out the card,
- * resvg rasterizes it, sharp encodes a small JPEG (mozjpeg, 4:4:4 so the
- * orange text stays crisp). Nothing runs at request time.
+ * Open Graph images, rendered once at build time: Satori lays out the card
+ * and turns all text into vector paths, sharp (already installed with Astro)
+ * rasterizes that SVG into a small JPEG (mozjpeg, 4:4:4 so the orange text
+ * stays crisp). Nothing runs at request time.
  */
 import type { APIRoute, GetStaticPaths } from 'astro';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import satori from 'satori';
-import { Resvg } from '@resvg/resvg-js';
 import sharp from 'sharp';
 import { languages, localizePath, t, type Lang } from '../../../i18n';
 import { getTool, toolPath, tools, type ToolId } from '../../../data/tools';
@@ -43,7 +43,8 @@ const svgDataUri = (svg: string, color: string, size: number) =>
 
 function logo(size: number) {
   const tile = (size - 4) / 2;
-  const cell = (color: string, opacity = 1) => h('div', { width: tile, height: tile, borderRadius: tile * 0.27, backgroundColor: color, opacity });
+  const cell = (color: string, opacity = 1) =>
+    h('div', { width: tile, height: tile, borderRadius: tile * 0.27, backgroundColor: color, opacity });
   return h(
     'div',
     { display: 'flex', flexWrap: 'wrap', gap: 4, width: size, height: size },
@@ -81,7 +82,12 @@ function card(lang: Lang, page: OgPage) {
   let text: string;
 
   if (page === 'home') {
-    title = h('div', { display: 'flex', flexDirection: 'column' }, h('span', {}, d.home.titleA), h('span', { color: C.accent }, d.home.titleB));
+    title = h(
+      'div',
+      { display: 'flex', flexDirection: 'column' },
+      h('span', {}, d.home.titleA),
+      h('span', { color: C.accent }, d.home.titleB),
+    );
     text = d.home.lead;
   } else if (page === 'tools') {
     visual = h('div', { display: 'flex', gap: 16 }, ...tools.map((tool) => glyph(tool.id, 76)));
@@ -115,7 +121,12 @@ function card(lang: Lang, page: OgPage) {
         'div',
         { display: 'flex', alignItems: 'center', gap: 16 },
         logo(44),
-        h('div', { display: 'flex', fontFamily: 'Bricolage', fontSize: 34, letterSpacing: -0.5 }, h('span', {}, 'Shade'), h('span', { color: C.accent }, 'Tools')),
+        h(
+          'div',
+          { display: 'flex', fontFamily: 'Bricolage', fontSize: 34, letterSpacing: -0.5 },
+          h('span', {}, 'Shade'),
+          h('span', { color: C.accent }, 'Tools'),
+        ),
       ),
       h(
         'div',
@@ -142,7 +153,14 @@ function card(lang: Lang, page: OgPage) {
       ...(visual ? [visual] : []),
       h(
         'div',
-        { display: 'flex', fontFamily: 'Bricolage', fontSize: page === 'home' ? 104 : 80, lineHeight: 0.98, letterSpacing: page === 'home' ? -3.5 : -2.4, maxWidth: 1000 },
+        {
+          display: 'flex',
+          fontFamily: 'Bricolage',
+          fontSize: page === 'home' ? 104 : 80,
+          lineHeight: 0.98,
+          letterSpacing: page === 'home' ? -3.5 : -2.4,
+          maxWidth: 1000,
+        },
         title,
       ),
       h('div', { display: 'flex', fontSize: 30, lineHeight: 1.4, color: C.ink2, maxWidth: 940 }, text),
@@ -150,12 +168,14 @@ function card(lang: Lang, page: OgPage) {
     // Footer: URL + shade ramp
     h(
       'div',
-      { display: 'flex', alignItems: 'center', justifyContent: 'space-between' },
+      { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 40 },
       h('div', { display: 'flex', fontFamily: 'Geist Mono', fontSize: 22, color: C.muted }, url),
       h(
         'div',
         { display: 'flex', gap: 6 },
-        ...[1, 0.75, 0.5, 0.3, 0.15].map((opacity) => h('div', { width: 34, height: 10, borderRadius: 99, backgroundColor: C.accent, opacity })),
+        ...[1, 0.75, 0.5, 0.3, 0.15].map((opacity) =>
+          h('div', { width: 34, height: 10, borderRadius: 99, backgroundColor: C.accent, opacity }),
+        ),
       ),
     ),
   );
@@ -165,7 +185,6 @@ export const GET: APIRoute = async ({ params }) => {
   const lang = params.lang as Lang;
   const page = params.page as OgPage;
   const svg = await satori(card(lang, page) as Parameters<typeof satori>[0], { ...OG_SIZE, fonts: await fonts });
-  const raw = new Resvg(svg, { fitTo: { mode: 'width', value: OG_SIZE.width } }).render().asPng();
-  const jpg = await sharp(raw).jpeg({ quality: 86, mozjpeg: true, chromaSubsampling: '4:4:4' }).toBuffer();
+  const jpg = await sharp(Buffer.from(svg)).jpeg({ quality: 86, mozjpeg: true, chromaSubsampling: '4:4:4' }).toBuffer();
   return new Response(new Uint8Array(jpg), { headers: { 'Content-Type': 'image/jpeg' } });
 };

@@ -31,7 +31,9 @@ const strings = {
     <div class="card grid gap-4 p-5 sm:p-6">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <span class="flex items-baseline gap-3">
-          <span id="mc-output-label" class="font-display text-lg font-bold">{m.output}</span>
+          <span id="mc-output-label" class="font-display text-lg font-bold">
+            {m.output}
+          </span>
           <span id="mc-output-count" class="hint"></span>
         </span>
         <div class="flex items-center gap-2">
@@ -39,7 +41,11 @@ const strings = {
           <CopyButton lang={lang} from="#mc-output" class="py-2" />
         </div>
       </div>
-      <output id="mc-output" aria-labelledby="mc-output-label" class="output max-h-80 text-[0.85rem]" data-placeholder={m.outputPlaceholder}
+      <output
+        id="mc-output"
+        aria-labelledby="mc-output-label"
+        class="output max-h-80 text-[0.85rem]"
+        data-placeholder={m.outputPlaceholder}
       ></output>
       <p id="mc-note" class="text-sm text-muted"></p>
     </div>

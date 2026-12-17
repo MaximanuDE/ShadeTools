@@ -5,13 +5,13 @@ Live at **https://shadetools.maximanu.de** (English) and **/de/** (German).
 
 Tools are listed only in the header’s **Tools** menu and on the overview page **`/tools/`**.
 
-| Tool | Path |
-|---|---|
-| Password Generator | `/password-generator/` |
-| Fancy Text Generator (30 Unicode styles, incl. small caps) | `/fancy-text-generator/` |
-| Hash & UUID Generator (MD5, SHA-1/256/384/512, UUID v4/v7) | `/hash-uuid-generator/` |
-| Minecraft Gradient Generator | `/minecraft-gradient-generator/` |
-| Minecraft Animated Gradient Generator (TAB) | `/minecraft-animated-gradient-generator/` |
+| Tool                                                       | Path                                      |
+| ---------------------------------------------------------- | ----------------------------------------- |
+| Password Generator                                         | `/password-generator/`                    |
+| Fancy Text Generator (30 Unicode styles, incl. small caps) | `/fancy-text-generator/`                  |
+| Hash & UUID Generator (MD5, SHA-1/256/384/512, UUID v4/v7) | `/hash-uuid-generator/`                   |
+| Minecraft Gradient Generator                               | `/minecraft-gradient-generator/`          |
+| Minecraft Animated Gradient Generator (TAB)                | `/minecraft-animated-gradient-generator/` |
 
 ## Stack
 
