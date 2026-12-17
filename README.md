@@ -44,7 +44,8 @@ src/
 ├── components/     Header, Footer, HomePage, NotFound, ui/*, mc/* (shared Minecraft controls), tools/*
 ├── layouts/        Base (head, SEO, hreflang, fonts) and ToolLayout (tool page header)
 ├── pages/[...lang]/ one file per page, rendered for both languages via getStaticPaths
-├── assets/logo.png social preview image (og:image), resized to 512 px by getImage()
+├── assets/logo.png og:image and app icons (192/512/180 px via getImage())
+├── pages/[...lang]/manifest.webmanifest.ts  web app manifest per language (installable, no service worker)
 └── styles/global.css  design tokens, component classes, view/scroll-driven animations
 worker/index.ts     edge language detection for "/" (Accept-Language → /de/)
 ```

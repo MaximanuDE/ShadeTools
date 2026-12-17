@@ -5,6 +5,7 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { languages, langs, localizePath, t, type Lang } from '../i18n';
 import logo from '../assets/logo.png';
+import { appIcons } from '../data/app-icons';
 
 interface Props {
   lang: Lang;
@@ -22,6 +23,7 @@ const canonical = new URL(localizePath(lang, path), site).href;
 // Social preview image: the logo (src/assets/logo.png), resized to 512 × 512 at build time.
 const ogLogo = await getImage({ src: logo, width: 512, height: 512, format: 'png' });
 const ogImage = new URL(ogLogo.src, site).href;
+const { appleTouch } = await appIcons();
 ---
 
 <!doctype html>
@@ -62,6 +64,10 @@ const ogImage = new URL(ogLogo.src, site).href;
     <meta name="theme-color" content="#0b0b0d" media="(prefers-color-scheme: dark)" />
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <!-- Installable app: manifest per language, iOS uses the apple-touch-icon instead. -->
+    <link rel="manifest" href={localizePath(lang, '/manifest.webmanifest')} />
+    <link rel="apple-touch-icon" href={appleTouch} />
+    <meta name="apple-mobile-web-app-title" content="ShadeTools" />
     <link rel="sitemap" href="/sitemap-index.xml" />
 
     <Font cssVariable="--font-geist" preload={[{ subset: 'latin' }]} />
