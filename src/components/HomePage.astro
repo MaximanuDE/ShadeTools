@@ -11,19 +11,6 @@ interface Props {
 const { lang } = Astro.props;
 const d = t(lang);
 const principleIcons = [Cpu, EyeOff, Zap];
-
-// Literal class names so Tailwind can see them: the "shade ramp" from
-// full accent down to the page background.
-const ramp = [
-  'bg-accent h-[92%]',
-  'bg-accent/85 h-[78%] [animation-delay:50ms]',
-  'bg-accent/70 h-[86%] [animation-delay:100ms]',
-  'bg-accent/55 h-[64%] [animation-delay:150ms]',
-  'bg-accent/40 h-[72%] [animation-delay:200ms]',
-  'bg-accent/28 h-[52%] [animation-delay:250ms]',
-  'bg-accent/18 h-[60%] [animation-delay:300ms]',
-  'bg-accent/10 h-[40%] [animation-delay:350ms]',
-];
 ---
 
 <Base lang={lang} title={d.meta.homeTitle} description={d.meta.homeDescription} path="/">
@@ -33,7 +20,7 @@ const ramp = [
       class="pointer-events-none absolute inset-0 [background-image:radial-gradient(circle_at_1px_1px,var(--c-line-strong)_1px,transparent_0)] [background-size:22px_22px] [mask-image:radial-gradient(80%_70%_at_70%_20%,black,transparent_75%)] opacity-70"
     >
     </div>
-    <div class="container-page relative grid items-end gap-12 pt-16 pb-16 sm:pt-24 lg:grid-cols-[1.35fr_1fr] lg:pb-24">
+    <div class="container-page relative pt-16 pb-16 sm:pt-24 lg:pb-24">
       <div class="animate-rise">
         <p class="eyebrow">
           <span class="size-1.5 rounded-full bg-accent"></span>
@@ -50,11 +37,6 @@ const ramp = [
             <Icon svg={ArrowRight} />
           </a>
         </div>
-      </div>
-
-      <div aria-hidden="true" class="card relative hidden h-72 items-end gap-2.5 p-5 shadow-pop lg:flex">
-        {ramp.map((cls) => <span class:list={['flex-1 animate-rise rounded-lg', cls]} />)}
-        <span class="absolute top-5 left-5 font-mono text-[0.7rem] tracking-widest text-muted uppercase">100 → 10%</span>
       </div>
     </div>
   </section>
@@ -76,5 +58,4 @@ const ramp = [
       }
     </ul>
   </section>
-
 </Base>
