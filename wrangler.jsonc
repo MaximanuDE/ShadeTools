@@ -2,7 +2,9 @@
   "$schema": "./node_modules/wrangler/config-schema.json",
   // Must match the Worker's name in the Cloudflare dashboard (Workers Builds checks this).
   "name": "shadetools",
-  "compatibility_date": "2026-12-01",
+  // Cloudflare always runs the newest runtime; this date only pins behavior changes.
+  // Bump it now and then (Cloudflare's own advice) — it must be a fixed date.
+  "compatibility_date": "2026-12-17",
   // Tiny edge script: sends German browsers from / to /de/ (see worker/index.ts).
   "main": "./worker/index.ts",
   "assets": {

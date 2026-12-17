@@ -1,0 +1,25 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          # Same as Cloudflare: newest Node release of the major in .node-version.
+          node-version-file: .node-version
+          check-latest: true
+          cache: npm
+      - run: npm install -g npm@$(node -p "require('./package.json').packageManager.split('@')[1]")
+      - run: npm ci
+      - run: npm run check
+      - run: npm run build
