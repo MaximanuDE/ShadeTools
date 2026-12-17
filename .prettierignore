@@ -3,6 +3,5 @@ dist/
 .wrangler/
 node_modules/
 package-lock.json
-src/assets/og-fonts/
 public/_headers
 public/_redirects

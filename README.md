@@ -38,14 +38,13 @@ npm run deploy    # build + wrangler deploy
 ```
 src/
 ├── i18n/           en.ts / de.ts dictionaries + path helpers (English at /, German at /de/)
-├── data/           tools.ts (registry: id, category, icon, swatch) and og.ts (OG image per page)
+├── data/           tools.ts (registry: id, category, icon, swatch)
 ├── lib/            pure logic: password, fancy (Unicode styles), hash (MD5/SHA/UUID), color (RGB/HSL/OKLab), minecraft
 ├── scripts/        browser glue: theme toggle, copy buttons, color-stop editor, preview stage
 ├── components/     Header, Footer, HomePage, NotFound, ui/*, mc/* (shared Minecraft controls), tools/*
 ├── layouts/        Base (head, SEO, hreflang, fonts) and ToolLayout (tool page header)
 ├── pages/[...lang]/ one file per page, rendered for both languages via getStaticPaths
-├── pages/og/       Open Graph images (Satori → resvg → sharp JPEG) generated at build time
-├── assets/og-fonts/ TTF fonts for the OG images (OFL)
+├── assets/logo.png social preview image (og:image), resized to 512 px by getImage()
 └── styles/global.css  design tokens, component classes, view/scroll-driven animations
 worker/index.ts     edge language detection for "/" (Accept-Language → /de/)
 ```
