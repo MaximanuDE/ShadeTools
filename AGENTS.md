@@ -5,8 +5,8 @@
 - Tool logic belongs in `src/lib/*.ts` (pure, testable); DOM wiring in the component's `<script>`.
 - Scroll-driven animations: write `animation-name` / `-timing-function` / `-fill-mode` / `-timeline` as longhands. The CSS minifier merges an `animation` shorthand plus `animation-timeline` into one declaration Chrome rejects.
 - Deployed as a Cloudflare Worker with static assets; `worker/index.ts` only handles `/` (language redirect). `og:image` is `src/assets/logo.png`, resized by `getImage()` in `Base.astro` (SVG sources are not rasterized in Astro 7).
-- Formatting: Prettier (`npm run format`); CI fails on `npm run format:check`. Large lookup tables use `// prettier-ignore`.
-- `npm run check` type-checks `.ts` files with TypeScript 7; `npm run build` must pass before deploying.
+- Formatting: Prettier (`npm run format`); CI fails on `npm run format:check`. Large lookup tables use `// prettier-ignore`. `prettier-plugin-tailwindcss` is pinned to an insiders build because 0.8.x skips `.astro` files with prettier-plugin-astro 1.x (excluded from Dependabot).
+- `npm run check` = `astro sync && tsc --noEmit --runExternalCode`: TypeScript 7 checks `.ts` **and** `.astro` files via `@astrojs/ts-content-mapper` (`astro check` does not support TS 7). `npm run build` runs it first, so builds need devDependencies — never set `NODE_ENV=production` on Cloudflare.
 
 ## Development
 

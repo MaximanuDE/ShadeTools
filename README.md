@@ -29,7 +29,7 @@ npm install
 npm run dev       # dev server on http://localhost:4321
 npm run build     # static site in dist/
 npm run preview   # serve dist/ (needed to test the CSP, which is off in dev)
-npm run check     # type-check the TS modules (tsc 7)
+npm run check     # type-check .ts and .astro files (tsc 7 + @astrojs/ts-content-mapper)
 npm run deploy    # build + wrangler deploy
 ```
 
@@ -58,7 +58,7 @@ Follows the OS (`prefers-color-scheme`) by default. The header button flips ligh
 ## Deploying to Cloudflare
 
 Deployed as a **Worker with static assets** (`wrangler.jsonc` points at `dist/`). The Worker script (`worker/index.ts`) runs only for `/`: browsers preferring German are sent to `/de/` with a 302, unless the `lang` cookie (set by the language switch) or a same-site referer says otherwise. Every other path is served straight from the assets.
-With Workers Builds (Git integration): build command `npm run build`, deploy command `npx wrangler deploy`, no `NODE_VERSION` needed: `.node-version` (`26`) makes Cloudflare use the newest Node 26.x, and `packageManager` in `package.json` sets npm. Dependabot (`.github/dependabot.yml`) opens weekly PRs for newer packages; the CI workflow type-checks and builds each one. The Worker name in the dashboard must match `name` in `wrangler.jsonc` (`shadetools`).
+With Workers Builds (Git integration): build command `npm run build` (includes the type-check, so keep devDependencies installed: do not set `NODE_ENV=production`), deploy command `npx wrangler deploy`, no `NODE_VERSION` needed: `.node-version` (`26`) makes Cloudflare use the newest Node 26.x, and `packageManager` in `package.json` sets npm. Dependabot (`.github/dependabot.yml`) opens weekly PRs for newer packages; the CI workflow type-checks and builds each one. The Worker name in the dashboard must match `name` in `wrangler.jsonc` (`shadetools`).
 From the CLI: `npm run deploy`.
 
 `not_found_handling: "404-page"` serves the nearest `404.html`, so `/de/…` gets the German one (moved to `/de/404.html` after the build, see `localized404` in `astro.config.mjs`). `public/_redirects` sends the old `/small-caps-generator/` URLs to the fancy text generator (301). `public/_headers` adds security headers and long-lived caching for hashed assets.

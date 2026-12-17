@@ -8,10 +8,10 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "npm run check && astro build",
     "preview": "astro preview",
-    "check": "tsc --noEmit",
-    "deploy": "astro build && wrangler deploy",
+    "check": "astro sync && tsc --noEmit --runExternalCode",
+    "deploy": "npm run build && wrangler deploy",
     "astro": "astro",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
@@ -24,9 +24,10 @@
     "tailwindcss": "^4.3.5"
   },
   "devDependencies": {
+    "@astrojs/ts-content-mapper": "^0.2.1",
     "prettier": "^3.10.3",
     "prettier-plugin-astro": "^1.1.2",
-    "prettier-plugin-tailwindcss": "^0.8.1",
+    "prettier-plugin-tailwindcss": "0.0.0-insiders.5b27f94",
     "typescript": "^7.1.2",
     "wrangler": "^4.176.0"
   }

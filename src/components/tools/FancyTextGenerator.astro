@@ -28,11 +28,11 @@ const rows = FANCY_STYLES.map((style) => ({ ...style, name: styleNames[style.id]
         id="ft-input"
         rows="1"
         maxlength="500"
-        class="input min-h-12 resize-none text-lg [field-sizing:content]"
+        class="input [field-sizing:content] min-h-12 resize-none text-lg"
         placeholder={f.inputPlaceholder}
       >{f.sample}</textarea>
     </div>
-    <fieldset class="-mx-1 overflow-x-auto px-1 pb-0.5 [scrollbar-width:none]">
+    <fieldset class="-mx-1 [scrollbar-width:none] overflow-x-auto px-1 pb-0.5">
       <legend class="sr-only">{f.filter}</legend>
       <div class="flex w-max gap-1.5">
         <label class="pill">

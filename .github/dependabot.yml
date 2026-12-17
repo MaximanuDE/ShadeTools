@@ -9,6 +9,10 @@ updates:
       interval: weekly
       day: monday
     open-pull-requests-limit: 10
+    ignore:
+      # Pinned to an insiders build: 0.8.x does not sort classes in .astro files
+      # with prettier-plugin-astro 1.x. Update by hand (npm i -D -E …@insiders).
+      - dependency-name: prettier-plugin-tailwindcss
     groups:
       # Minor and patch updates arrive together in one PR …
       npm-minor-patch:
