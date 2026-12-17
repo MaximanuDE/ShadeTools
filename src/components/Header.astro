@@ -71,8 +71,8 @@ const current = Astro.url.pathname;
         </a>
       </div>
 
-      <div class="flex items-center rounded-xl border border-line bg-surface p-0.5" role="group" aria-label={d.a11y.langSwitch}>
-        <Icon svg={Languages} class="mx-1.5 hidden size-4 text-muted sm:block" />
+      <div class="flex h-10 items-stretch rounded-xl border border-line bg-surface p-[3px]" role="group" aria-label={d.a11y.langSwitch}>
+        <Icon svg={Languages} class="mx-1.5 hidden size-4 self-center text-muted sm:block" />
         {
           langs.map((code) => (
             <a
@@ -81,7 +81,7 @@ const current = Astro.url.pathname;
               lang={languages[code].htmlLang}
               aria-current={code === lang ? 'true' : undefined}
               title={languages[code].label}
-              class="rounded-[0.6rem] px-2 py-1.5 font-mono text-xs font-medium text-muted transition-colors hover:text-ink aria-[current=true]:bg-surface-3 aria-[current=true]:text-ink"
+              class="inline-flex items-center rounded-[0.55rem] px-2.5 font-mono text-xs font-medium text-muted transition-colors hover:text-ink aria-[current=true]:bg-surface-3 aria-[current=true]:text-ink"
             >
               {languages[code].short}
             </a>
