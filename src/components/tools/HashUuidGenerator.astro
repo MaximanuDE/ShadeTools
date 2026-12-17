@@ -1,0 +1,319 @@
+---
+import { FileUp, RefreshCw, Hash, Fingerprint } from 'lucide-static';
+import CopyButton from '../ui/CopyButton.astro';
+import Icon from '../ui/Icon.astro';
+import { t, type Lang } from '../../i18n';
+import { HASH_ALGORITHMS } from '../../lib/hash';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const d = t(lang);
+const h = d.hash;
+const notes: Partial<Record<string, string>> = { MD5: h.md5Note, 'SHA-1': h.sha1Note };
+const strings = { match: h.match, noMatch: h.noMatch, reading: h.reading, characters: d.common.characters };
+---
+
+<div id="hu-tool" class="grid gap-6" data-strings={JSON.stringify(strings)}>
+  <fieldset class="max-w-sm">
+    <legend class="sr-only">{h.tabLabel}</legend>
+    <div class="segmented">
+      <label>
+        <input type="radio" name="hu-tab" value="hash" checked />
+        <span class="inline-flex items-center gap-2"><Icon svg={Hash} class="size-4" />{h.tabs.hash}</span>
+      </label>
+      <label>
+        <input type="radio" name="hu-tab" value="uuid" />
+        <span class="inline-flex items-center gap-2"><Icon svg={Fingerprint} class="size-4" />{h.tabs.uuid}</span>
+      </label>
+    </div>
+  </fieldset>
+
+  <!-- Hash -->
+  <section id="hu-hash" class="grid items-start gap-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]" aria-label={h.tabs.hash}>
+    <div class="card grid content-start gap-6 p-5 sm:p-7">
+      <fieldset class="grid gap-3">
+        <legend class="label mb-3">{h.sourceLabel}</legend>
+        <div class="segmented">
+          <label><input type="radio" name="hu-source" value="text" checked />{h.source.text}</label>
+          <label><input type="radio" name="hu-source" value="file" />{h.source.file}</label>
+        </div>
+      </fieldset>
+
+      <div id="hu-text-wrap" class="grid gap-2.5">
+        <label for="hu-text" class="label">{h.textLabel}<span id="hu-text-count" class="hint">{h.textHint}</span></label>
+        <textarea id="hu-text" rows="5" class="input min-h-32 resize-y font-mono text-sm [field-sizing:content]" placeholder={h.textPlaceholder}
+        ></textarea>
+      </div>
+
+      <label
+        id="hu-drop"
+        class="grid cursor-pointer place-items-center gap-2 rounded-2xl border-2 border-dashed border-line-strong bg-surface-2/50 px-5 py-10 text-center transition-colors hover:border-accent data-dragging:border-accent data-dragging:bg-accent-soft"
+        hidden
+      >
+        <input id="hu-file" type="file" class="sr-only" />
+        <Icon svg={FileUp} class="size-8 text-accent" />
+        <span id="hu-file-name" class="font-medium">{h.drop}</span>
+        <span id="hu-file-meta" class="hint">{h.dropHint}</span>
+      </label>
+
+      <div class="grid gap-3 sm:grid-cols-2">
+        <fieldset class="grid gap-3">
+          <legend class="label mb-3">{h.encoding}</legend>
+          <div class="segmented">
+            <label><input type="radio" name="hu-encoding" value="hex" checked />Hex</label>
+            <label><input type="radio" name="hu-encoding" value="base64" />Base64</label>
+          </div>
+        </fieldset>
+        <div class="flex items-end">
+          <label class="chip"><input type="checkbox" name="hu-upper" />{h.uppercase}</label>
+        </div>
+      </div>
+
+      <div class="grid gap-2.5">
+        <label for="hu-compare" class="label">{h.compare}<span id="hu-compare-status" class="hint"></span></label>
+        <input id="hu-compare" type="text" class="input font-mono text-sm" placeholder={h.comparePlaceholder} spellcheck="false" autocomplete="off" />
+      </div>
+    </div>
+
+    <div class="card p-2 lg:sticky lg:top-24">
+      <p class="eyebrow px-4 pt-3 pb-2">{h.results}</p>
+      <ul class="grid gap-1">
+        {
+          HASH_ALGORITHMS.map((algorithm) => (
+            <li
+              data-algorithm={algorithm}
+              class="flex items-start gap-3 rounded-xl border border-transparent p-3 transition-colors data-match:border-ok data-match:bg-ok/10"
+            >
+              <div class="min-w-0 flex-1">
+                <p class="flex items-baseline gap-2">
+                  <span class="font-mono text-sm font-semibold">{algorithm}</span>
+                  {notes[algorithm] && <span class="hint">{notes[algorithm]}</span>}
+                </p>
+                <output
+                  id={`hu-${algorithm}`}
+                  class="mt-1 block font-mono text-[0.8rem] leading-relaxed break-all text-ink-2"
+                  aria-label={algorithm}
+                >
+                  —
+                </output>
+              </div>
+              <CopyButton lang={lang} from={`#hu-${algorithm}`} iconOnly class="size-9 shrink-0" />
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- UUID -->
+  <section id="hu-uuid" class="grid items-start gap-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]" aria-label={h.tabs.uuid}>
+    <div class="card grid content-start gap-6 p-5 sm:p-7">
+      <fieldset class="grid gap-3">
+        <legend class="label mb-3">{h.version}</legend>
+        <div class="segmented">
+          {
+            (['v4', 'v7'] as const).map((version) => (
+              <label>
+                <input type="radio" name="hu-version" value={version} checked={version === 'v4'} />
+                <span class="font-mono">{h.versions[version].label}</span>
+                <small>{h.versions[version].hint}</small>
+              </label>
+            ))
+          }
+        </div>
+      </fieldset>
+
+      <div class="grid gap-3">
+        <label for="hu-count" class="label">
+          {h.count}
+          <output for="hu-count" id="hu-count-value" class="font-mono text-base font-semibold text-ink">10</output>
+        </label>
+        <input id="hu-count" type="range" class="range" min="1" max="100" value="10" />
+      </div>
+
+      <div class="flex flex-wrap gap-2">
+        <label class="chip"><input type="checkbox" name="hu-uuid-upper" />{h.uppercase}</label>
+        <label class="chip"><input type="checkbox" name="hu-hyphens" checked />{h.hyphens}</label>
+        <label class="chip"><input type="checkbox" name="hu-braces" />{h.braces}</label>
+      </div>
+
+      <button type="button" id="hu-generate" class="btn btn-primary py-3">
+        <Icon svg={RefreshCw} />
+        {h.generate}
+      </button>
+      <p class="text-sm text-muted">{h.uuidNote}</p>
+    </div>
+
+    <div class="card grid gap-4 p-5 sm:p-6 lg:sticky lg:top-24">
+      <div class="flex items-center justify-between gap-3">
+        <span id="hu-uuid-label" class="font-display text-lg font-bold">{h.uuidOutput}</span>
+        <CopyButton lang={lang} from="#hu-uuids" class="py-2" />
+      </div>
+      <output id="hu-uuids" aria-labelledby="hu-uuid-label" class="output max-h-[28rem] text-[0.85rem] break-normal whitespace-pre"></output>
+    </div>
+  </section>
+</div>
+
+<style>
+  /* Tab switch in pure CSS — the script only keeps the URL hash in sync. */
+  #hu-tool:has([name='hu-tab'][value='hash']:checked) #hu-uuid,
+  #hu-tool:has([name='hu-tab'][value='uuid']:checked) #hu-hash {
+    display: none;
+  }
+</style>
+
+<script>
+  import { digestAll, generateUuids, HASH_ALGORITHMS, normalizeHash, toBase64, toHex, type HashAlgorithm, type UuidVersion } from '../../lib/hash';
+  import { format, readStrings, setOutput, syncRangeFill } from '../../scripts/dom';
+
+  const root = document.getElementById('hu-tool')!;
+  const strings = readStrings<{ match: string; noMatch: string; reading: string; characters: string }>(root);
+  const $ = <T extends Element>(selector: string) => root.querySelector<T>(selector)!;
+  const radio = (name: string) => $<HTMLInputElement>(`[name="${name}"]:checked`).value;
+  const checked = (name: string) => $<HTMLInputElement>(`[name="${name}"]`).checked;
+
+  /* ------------------------------------------------------------ tabs */
+  const tabs = root.querySelectorAll<HTMLInputElement>('[name="hu-tab"]');
+  if (location.hash === '#uuid') tabs.forEach((tab) => (tab.checked = tab.value === 'uuid'));
+  tabs.forEach((tab) =>
+    tab.addEventListener('change', () => history.replaceState(null, '', tab.value === 'uuid' ? '#uuid' : location.pathname)),
+  );
+
+  /* ------------------------------------------------------------ hash */
+  const textInput = $<HTMLTextAreaElement>('#hu-text');
+  const textCount = $<HTMLSpanElement>('#hu-text-count');
+  const fileInput = $<HTMLInputElement>('#hu-file');
+  const drop = $<HTMLLabelElement>('#hu-drop');
+  const fileName = $<HTMLSpanElement>('#hu-file-name');
+  const fileMeta = $<HTMLSpanElement>('#hu-file-meta');
+  const compareInput = $<HTMLInputElement>('#hu-compare');
+  const compareStatus = $<HTMLSpanElement>('#hu-compare-status');
+  const defaultDropText = fileName.textContent;
+  const defaultDropHint = fileMeta.textContent;
+
+  let digests: Record<HashAlgorithm, Uint8Array> | null = null;
+  let file: File | null = null;
+  let run = 0;
+
+  const formatBytes = (bytes: number) => {
+    const units = ['B', 'KB', 'MB', 'GB'];
+    let size = bytes;
+    let unit = 0;
+    while (size >= 1024 && unit < units.length - 1) {
+      size /= 1024;
+      unit++;
+    }
+    return `${size.toLocaleString(document.documentElement.lang, { maximumFractionDigits: 1 })} ${units[unit]}`;
+  };
+
+  function renderDigests() {
+    const encoding = radio('hu-encoding') as 'hex' | 'base64';
+    const upper = checked('hu-upper');
+    const expected = compareInput.value.trim();
+    const matches: string[] = [];
+
+    for (const algorithm of HASH_ALGORITHMS) {
+      const output = $<HTMLOutputElement>(`#hu-${CSS.escape(algorithm)}`);
+      const row = output.closest('li')!;
+      const bytes = digests?.[algorithm];
+      if (!bytes) {
+        setOutput(output, '');
+        output.textContent = '—';
+        row.removeAttribute('data-match');
+        continue;
+      }
+      const hex = toHex(bytes);
+      const base64 = toBase64(bytes);
+      let value = encoding === 'hex' ? hex : base64;
+      if (upper && encoding === 'hex') value = value.toUpperCase();
+      setOutput(output, value);
+
+      const isMatch = !!expected && (normalizeHash(expected, 'hex') === hex || normalizeHash(expected, 'base64') === base64);
+      row.toggleAttribute('data-match', isMatch);
+      if (isMatch) matches.push(algorithm);
+    }
+
+    compareStatus.textContent = expected ? (matches.length ? format(strings.match, matches.join(', ')) : strings.noMatch) : '';
+    compareStatus.classList.toggle('text-ok', matches.length > 0);
+    compareStatus.classList.toggle('text-bad', !!expected && !matches.length);
+  }
+
+  async function computeDigests() {
+    const current = ++run;
+    const source = radio('hu-source');
+    $<HTMLElement>('#hu-text-wrap').hidden = source !== 'text';
+    drop.hidden = source !== 'file';
+
+    let data: Uint8Array<ArrayBuffer> | null = null;
+    if (source === 'text') {
+      textCount.textContent = textInput.value ? format(strings.characters, [...textInput.value].length) + ' · UTF-8' : 'UTF-8';
+      if (textInput.value) data = new TextEncoder().encode(textInput.value);
+    } else if (file) {
+      fileMeta.textContent = strings.reading;
+      data = new Uint8Array(await file.arrayBuffer());
+      if (current === run) fileMeta.textContent = formatBytes(file.size);
+    }
+
+    const result = data ? await digestAll(data) : null;
+    if (current !== run) return; // A newer input arrived meanwhile.
+    digests = result;
+    renderDigests();
+  }
+
+  function setFile(next: File | null) {
+    file = next;
+    fileName.textContent = file ? file.name : defaultDropText;
+    fileMeta.textContent = file ? formatBytes(file.size) : defaultDropHint;
+    void computeDigests();
+  }
+
+  textInput.addEventListener('input', () => void computeDigests());
+  fileInput.addEventListener('change', () => setFile(fileInput.files?.[0] ?? null));
+  for (const name of ['hu-source']) root.querySelectorAll(`[name="${name}"]`).forEach((el) => el.addEventListener('change', () => void computeDigests()));
+  for (const name of ['hu-encoding', 'hu-upper']) root.querySelectorAll(`[name="${name}"]`).forEach((el) => el.addEventListener('change', renderDigests));
+  compareInput.addEventListener('input', renderDigests);
+
+  drop.addEventListener('dragover', (event) => {
+    event.preventDefault();
+    drop.toggleAttribute('data-dragging', true);
+  });
+  drop.addEventListener('dragleave', () => drop.removeAttribute('data-dragging'));
+  drop.addEventListener('drop', (event) => {
+    event.preventDefault();
+    drop.removeAttribute('data-dragging');
+    const dropped = event.dataTransfer?.files[0];
+    if (dropped) setFile(dropped);
+  });
+
+  /* ------------------------------------------------------------ uuid */
+  const countInput = $<HTMLInputElement>('#hu-count');
+  const countValue = $<HTMLOutputElement>('#hu-count-value');
+  const uuidOutput = $<HTMLOutputElement>('#hu-uuids');
+
+  function generate() {
+    const list = generateUuids({
+      version: radio('hu-version') as UuidVersion,
+      count: Number(countInput.value),
+      uppercase: checked('hu-uuid-upper'),
+      hyphens: checked('hu-hyphens'),
+      braces: checked('hu-braces'),
+    });
+    setOutput(uuidOutput, list.join('\n'));
+  }
+
+  syncRangeFill(countInput);
+  countInput.addEventListener('input', () => {
+    countValue.textContent = countInput.value;
+    syncRangeFill(countInput);
+    generate();
+  });
+  for (const name of ['hu-version', 'hu-uuid-upper', 'hu-hyphens', 'hu-braces'])
+    root.querySelectorAll(`[name="${name}"]`).forEach((el) => el.addEventListener('change', generate));
+  $<HTMLButtonElement>('#hu-generate').addEventListener('click', generate);
+
+  void computeDigests();
+  generate();
+</script>

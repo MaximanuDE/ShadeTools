@@ -1,0 +1,36 @@
+---
+/**
+ * A tool's icon on its two-color swatch. The gradient lives in SVG
+ * attributes (not inline styles), which keeps the strict CSP happy.
+ */
+import Icon from './Icon.astro';
+import type { Tool } from '../../data/tools';
+
+interface Props {
+  tool: Tool;
+  size?: 'sm' | 'md' | 'lg';
+  transitionName?: boolean;
+}
+
+const { tool, size = 'md', transitionName = false } = Astro.props;
+const gradientId = `g-${tool.id}-${Math.random().toString(36).slice(2, 8)}`;
+
+const box = { sm: 'size-9 rounded-[0.7rem]', md: 'size-12 rounded-2xl', lg: 'size-16 rounded-[1.25rem]' }[size];
+const icon = { sm: 'size-[18px]', md: 'size-6', lg: 'size-8' }[size];
+---
+
+<span
+  class:list={['relative inline-grid shrink-0 place-items-center overflow-hidden text-[#140904]', box]}
+  data-vt={transitionName ? `glyph-${tool.id}` : undefined}
+>
+  <svg class="absolute inset-0 size-full" viewBox="0 0 10 10" preserveAspectRatio="none" aria-hidden="true">
+    <defs>
+      <linearGradient id={gradientId} x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color={tool.swatch[0]}></stop>
+        <stop offset="1" stop-color={tool.swatch[1]}></stop>
+      </linearGradient>
+    </defs>
+    <rect width="10" height="10" fill={`url(#${gradientId})`}></rect>
+  </svg>
+  <Icon svg={tool.icon} class={`relative ${icon}`} strokeWidth={2.25} />
+</span>

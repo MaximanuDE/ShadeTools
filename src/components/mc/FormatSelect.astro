@@ -1,0 +1,31 @@
+---
+import { t, type Lang } from '../../i18n';
+import { OUTPUT_FORMATS } from '../../lib/minecraft';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const m = t(lang).mc;
+const samples: Record<string, string> = {
+  minimessage: '<gradient:…>',
+  shorthex: '<#rrggbb>',
+  section: '§x§r§r…',
+  amp: '&x&r&r…',
+  ampflat: '&#rrggbb',
+  json: '{"extra":…}',
+  bbcode: '[COLOR=…]',
+};
+---
+
+<label for="mc-format" class="sr-only">{m.format}</label>
+<select id="mc-format" class="input w-auto py-2 text-sm font-medium">
+  {
+    OUTPUT_FORMATS.map((format) => (
+      <option value={format}>
+        {m.formats[format]} — {samples[format]}
+      </option>
+    ))
+  }
+</select>

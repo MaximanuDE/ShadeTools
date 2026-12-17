@@ -1,0 +1,47 @@
+---
+import { ArrowUpRight } from 'lucide-static';
+import Icon from './ui/Icon.astro';
+import Logo from './ui/Logo.astro';
+import { t, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const d = t(lang);
+const year = new Date().getFullYear();
+
+const links = [
+  { href: 'https://maximanu.de/imprint/', label: d.footer.imprint },
+  { href: 'https://maximanu.de/privacy/', label: d.footer.privacy },
+];
+---
+
+<footer class="border-t border-line">
+  <div class="container-page flex flex-col gap-6 py-10 sm:flex-row sm:items-center sm:justify-between">
+    <div class="flex items-start gap-3">
+      <Logo class="mt-0.5 size-5 shrink-0" />
+      <p class="max-w-md text-sm text-muted">
+        © {year} ShadeTools. {d.footer.claim}
+      </p>
+    </div>
+    <ul class="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+      <li>
+        <a href="https://maximanu.de/" class="inline-flex items-center gap-1 text-ink-2 hover:text-accent">
+          {d.footer.madeBy}
+          <Icon svg={ArrowUpRight} class="size-3.5" />
+        </a>
+      </li>
+      {
+        links.map((link) => (
+          <li>
+            <a href={link.href} class="text-ink-2 hover:text-accent">
+              {link.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</footer>

@@ -1,0 +1,387 @@
+@import 'tailwindcss';
+
+/* ------------------------------------------------------------------ *
+ * Theme: follows the OS by default (color-scheme: light dark), a
+ * stored override sets [data-theme] on <html>. Every color token uses
+ * light-dark(), so one definition covers both modes.
+ * ------------------------------------------------------------------ */
+@custom-variant dark {
+  &:where([data-theme='dark'], [data-theme='dark'] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme='light']), :root:not([data-theme='light']) *) {
+      @slot;
+    }
+  }
+}
+
+:root {
+  color-scheme: light dark;
+
+  --c-bg: light-dark(#f5f4f0, #0b0b0d);
+  --c-surface: light-dark(#ffffff, #131316);
+  --c-surface-2: light-dark(#eeede7, #1a1a1e);
+  --c-surface-3: light-dark(#e5e3db, #232328);
+  --c-line: light-dark(#e3e1d9, #232327);
+  --c-line-strong: light-dark(#cbc8bd, #36363d);
+  --c-ink: light-dark(#141317, #f3f2ee);
+  --c-ink-2: light-dark(#3b3a42, #c9c8cf);
+  --c-muted: light-dark(#6c6b73, #8f8e98);
+  --c-accent: light-dark(#f04d16, #ff6a3d);
+  --c-accent-strong: light-dark(#cf3c0a, #ff865f);
+  --c-accent-ink: #1a0802;
+  --c-accent-soft: light-dark(color-mix(in oklab, #f04d16 11%, transparent), color-mix(in oklab, #ff6a3d 15%, transparent));
+  --c-ok: light-dark(#13865a, #3ad69a);
+  --c-warn: light-dark(#b7791f, #f5b84d);
+  --c-bad: light-dark(#d23535, #ff6b6b);
+  --c-good: light-dark(#4a8a12, #a6e05a);
+  --c-stage: #0e0e11;
+
+  --shadow-pop: light-dark(0 1px 0 rgb(0 0 0 / 0.04), 0 1px 0 rgb(255 255 255 / 0.03)),
+    0 24px 48px -24px light-dark(rgb(30 20 10 / 0.25), rgb(0 0 0 / 0.7));
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-sans: var(--font-geist);
+  --font-display: var(--font-bricolage);
+  --font-mono: var(--font-geist-mono);
+
+  --color-bg: var(--c-bg);
+  --color-surface: var(--c-surface);
+  --color-surface-2: var(--c-surface-2);
+  --color-surface-3: var(--c-surface-3);
+  --color-line: var(--c-line);
+  --color-line-strong: var(--c-line-strong);
+  --color-ink: var(--c-ink);
+  --color-ink-2: var(--c-ink-2);
+  --color-muted: var(--c-muted);
+  --color-accent: var(--c-accent);
+  --color-accent-strong: var(--c-accent-strong);
+  --color-accent-ink: var(--c-accent-ink);
+  --color-accent-soft: var(--c-accent-soft);
+  --color-ok: var(--c-ok);
+  --color-warn: var(--c-warn);
+  --color-bad: var(--c-bad);
+  --color-good: var(--c-good);
+  --color-stage: var(--c-stage);
+
+  --shadow-pop: var(--shadow-pop);
+}
+
+@theme {
+  --breakpoint-xs: 26rem;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-rise: rise 0.7s var(--ease-out-expo) both;
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+  }
+}
+
+/* Native cross-document view transitions — no client router needed. */
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.22s;
+}
+
+::view-transition-group(*) {
+  animation-duration: 0.4s;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Tool icon morphs from its homepage card into the tool page header. */
+[data-vt='glyph-password-generator'] {
+  view-transition-name: glyph-password-generator;
+}
+[data-vt='glyph-fancy-text-generator'] {
+  view-transition-name: glyph-fancy-text-generator;
+}
+[data-vt='glyph-hash-uuid-generator'] {
+  view-transition-name: glyph-hash-uuid-generator;
+}
+[data-vt='glyph-minecraft-gradient-generator'] {
+  view-transition-name: glyph-minecraft-gradient-generator;
+}
+[data-vt='glyph-minecraft-animated-gradient-generator'] {
+  view-transition-name: glyph-minecraft-animated-gradient-generator;
+}
+
+@layer base {
+  html {
+    background: var(--c-bg);
+    color: var(--c-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    scrollbar-gutter: stable;
+    interpolate-size: allow-keywords;
+  }
+
+  body {
+    min-height: 100dvh;
+  }
+
+  ::selection {
+    background: var(--c-accent);
+    color: var(--c-accent-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--c-accent);
+    outline-offset: 2px;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  code,
+  kbd {
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+    @view-transition {
+      navigation: none;
+    }
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ * Reusable UI pieces
+ * ------------------------------------------------------------------ */
+@layer components {
+  .container-page {
+    @apply mx-auto w-full max-w-6xl px-5 sm:px-8;
+  }
+
+  .eyebrow {
+    @apply inline-flex items-center gap-2 font-mono text-[0.72rem] font-medium tracking-[0.14em] text-muted uppercase;
+  }
+
+  .card {
+    @apply rounded-2xl border border-line bg-surface;
+  }
+
+  .label {
+    @apply flex items-baseline justify-between gap-3 text-sm font-medium text-ink-2;
+  }
+
+  .hint {
+    @apply font-mono text-[0.7rem] text-muted;
+  }
+
+  .input {
+    @apply w-full rounded-xl border border-line-strong bg-surface px-3.5 py-2.5 text-[0.95rem] text-ink transition-[border-color,box-shadow] outline-none placeholder:text-muted/80;
+    &:focus-visible {
+      @apply border-accent ring-4 ring-accent-soft;
+      outline: none;
+    }
+  }
+
+  select.input {
+    @apply cursor-pointer appearance-none bg-no-repeat pr-10;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-position: right 0.85rem center;
+  }
+
+  .btn {
+    @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold whitespace-nowrap transition-[background-color,color,border-color,transform] select-none active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45;
+    & svg {
+      @apply size-4 shrink-0;
+    }
+  }
+
+  .btn-primary {
+    @apply bg-accent text-accent-ink hover:bg-accent-strong;
+  }
+
+  .btn-ghost {
+    @apply border border-line-strong bg-surface text-ink hover:border-ink/40 hover:bg-surface-2;
+  }
+
+  .btn-quiet {
+    @apply px-2.5 py-1.5 text-muted hover:bg-surface-2 hover:text-ink;
+  }
+
+  .icon-btn {
+    @apply inline-flex size-10 cursor-pointer items-center justify-center rounded-xl border border-line bg-surface text-ink-2 transition-colors hover:border-line-strong hover:text-ink;
+    & svg {
+      @apply size-[18px];
+    }
+  }
+
+  /* Checkbox chip */
+  .chip {
+    @apply relative inline-flex cursor-pointer items-center gap-2 rounded-xl border border-line-strong bg-surface px-3 py-2 text-sm text-ink-2 transition-colors select-none hover:border-ink/35;
+    & input {
+      @apply sr-only;
+    }
+    &::before {
+      content: '';
+      @apply size-4 shrink-0 rounded-[5px] border-[1.5px] border-line-strong bg-surface-2 transition-colors;
+    }
+    &:has(input:checked) {
+      @apply border-accent bg-accent-soft text-ink;
+    }
+    &:has(input:checked)::before {
+      @apply border-accent bg-accent;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231a0802' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+      background-size: 11px;
+      background-position: center;
+      background-repeat: no-repeat;
+    }
+    &:has(input:focus-visible) {
+      @apply ring-2 ring-accent ring-offset-2 ring-offset-bg;
+    }
+  }
+
+  /* Segmented control built from radio inputs */
+  .segmented {
+    @apply inline-grid w-full auto-cols-fr grid-flow-col gap-1 rounded-xl border border-line bg-surface-2 p-1;
+    & label {
+      @apply flex cursor-pointer flex-col items-center justify-center gap-0.5 rounded-lg px-3 py-2 text-center text-sm font-medium text-muted transition-[background-color,color,box-shadow] select-none hover:text-ink;
+    }
+    & label:has(input:checked) {
+      @apply bg-surface text-ink shadow-[0_1px_2px_rgb(0_0_0/0.08),0_0_0_1px_var(--c-line)];
+    }
+    & label:has(input:focus-visible) {
+      @apply ring-2 ring-accent;
+    }
+    & input {
+      @apply sr-only;
+    }
+    & small {
+      @apply font-mono text-[0.65rem] font-normal tracking-wide text-muted;
+    }
+  }
+
+  /* Pill-shaped radio filter */
+  .pill {
+    @apply inline-flex cursor-pointer items-center rounded-full border border-line-strong bg-surface px-3.5 py-1.5 text-sm font-medium whitespace-nowrap text-ink-2 transition-colors select-none hover:border-ink/35 hover:text-ink;
+    & input {
+      @apply sr-only;
+    }
+    &:has(input:checked) {
+      @apply border-ink bg-ink text-bg;
+    }
+    &:has(input:focus-visible) {
+      @apply ring-2 ring-accent ring-offset-2 ring-offset-bg;
+    }
+  }
+
+  /* Range slider */
+  .range {
+    @apply h-2 w-full cursor-pointer appearance-none rounded-full bg-surface-3;
+    accent-color: var(--c-accent);
+    background-image: linear-gradient(var(--c-accent), var(--c-accent));
+    background-size: var(--fill, 50%) 100%;
+    background-repeat: no-repeat;
+    &::-webkit-slider-thumb {
+      @apply size-5 cursor-grab appearance-none rounded-full border-[3px] border-accent bg-surface shadow-md transition-transform;
+    }
+    &::-moz-range-thumb {
+      @apply size-4 cursor-grab rounded-full border-[3px] border-accent bg-surface;
+    }
+    &:active::-webkit-slider-thumb {
+      @apply scale-110 cursor-grabbing;
+    }
+  }
+
+  /* Read-only output box */
+  .output {
+    @apply relative min-h-14 w-full overflow-auto rounded-xl border border-line bg-surface-2 px-4 py-3.5 font-mono text-[0.92rem] leading-relaxed break-all whitespace-pre-wrap text-ink;
+    &[data-empty]::before {
+      content: attr(data-placeholder);
+      @apply font-sans text-muted;
+    }
+  }
+
+  /* Copy-button state swap (both icons rendered, CSS picks one) */
+  [data-copy] .when-idle,
+  [data-copy][data-state='copied'] .when-copied {
+    @apply inline-flex items-center gap-2;
+  }
+  [data-copy] .when-copied,
+  [data-copy][data-state='copied'] .when-idle {
+    display: none;
+  }
+  [data-copy][data-state='copied'] {
+    @apply border-ok text-ok;
+  }
+
+  /* Native color input as a rounded swatch */
+  .swatch {
+    @apply size-9 shrink-0 cursor-pointer appearance-none rounded-lg border-0 bg-transparent p-0;
+    &::-webkit-color-swatch-wrapper {
+      padding: 0;
+    }
+    &::-webkit-color-swatch {
+      border: 1px solid rgb(0 0 0 / 0.15);
+      border-radius: 0.5rem;
+    }
+    &::-moz-color-swatch {
+      border: 1px solid rgb(0 0 0 / 0.15);
+      border-radius: 0.5rem;
+    }
+  }
+
+  /* Minecraft-like preview stage (always dark, like in-game chat) */
+  .stage {
+    @apply relative flex min-h-24 items-center justify-center overflow-hidden rounded-2xl border border-line bg-stage px-5 py-6 text-center font-mono text-2xl font-semibold tracking-wide break-all sm:text-[1.75rem];
+    background-image:
+      radial-gradient(circle at 1px 1px, rgb(255 255 255 / 0.06) 1px, transparent 0),
+      radial-gradient(120% 80% at 50% 0%, rgb(255 255 255 / 0.06), transparent 60%);
+    background-size: 14px 14px, 100% 100%;
+    & span {
+      text-shadow: 0.09em 0.09em 0 rgb(0 0 0 / 0.55);
+    }
+    &[data-empty]::before {
+      content: attr(data-placeholder);
+      @apply font-sans text-base font-normal tracking-normal text-white/45;
+    }
+    &.fmt-bold {
+      @apply font-extrabold;
+    }
+    &.fmt-italic {
+      @apply italic;
+    }
+    &.fmt-underline span {
+      @apply underline decoration-2 underline-offset-4;
+    }
+    &.fmt-strikethrough span {
+      @apply line-through decoration-2;
+    }
+    &.fmt-underline.fmt-strikethrough span {
+      text-decoration-line: underline line-through;
+    }
+  }
+}

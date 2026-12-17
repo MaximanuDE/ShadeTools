@@ -1,0 +1,58 @@
+---
+import { ArrowRight } from 'lucide-static';
+import Base from '../layouts/Base.astro';
+import Icon from './ui/Icon.astro';
+import ToolGlyph from './ui/ToolGlyph.astro';
+import { localizePath, t, type Lang } from '../i18n';
+import { categories, toolPath, tools, toolsByCategory } from '../data/tools';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const d = t(lang);
+const p = d.toolsPage;
+---
+
+<Base lang={lang} title={p.metaTitle} description={p.metaDescription} path="/tools/">
+  <section class="container-page pt-14 pb-24 sm:pt-20">
+    <div class="flex flex-wrap items-end justify-between gap-4 border-b border-line pb-8">
+      <div>
+        <p class="eyebrow">{p.eyebrow}</p>
+        <h1 class="mt-4 font-display text-5xl leading-none font-extrabold tracking-[-0.03em] sm:text-6xl">{p.title}</h1>
+        <p class="mt-4 max-w-xl text-lg text-ink-2">{p.lead}</p>
+      </div>
+      <span class="font-mono text-xs text-muted">{p.count.replace('{n}', String(tools.length))}</span>
+    </div>
+
+    {
+      categories.map((category) => (
+        <div id={category} class="scroll-mt-24 pt-10">
+          <h2 class="eyebrow mb-4">{d.categories[category]}</h2>
+          <ul class="grid gap-4 md:grid-cols-2">
+            {toolsByCategory(category).map((tool) => (
+              <li>
+                <a
+                  href={localizePath(lang, toolPath(tool.id))}
+                  class="group card flex h-full items-start gap-5 p-5 transition-[border-color,translate,box-shadow] duration-300 hover:-translate-y-0.5 hover:border-line-strong hover:shadow-pop sm:p-6"
+                >
+                  <ToolGlyph tool={tool} transitionName />
+                  <span class="min-w-0 flex-1">
+                    <span class="block font-display text-xl font-bold tracking-tight">{d.tools[tool.id].name}</span>
+                    <span class="mt-1.5 block text-sm text-muted">{d.tools[tool.id].description}</span>
+                  </span>
+                  <span class="grid size-9 shrink-0 place-items-center rounded-full border border-line text-muted transition-colors group-hover:border-accent group-hover:bg-accent group-hover:text-accent-ink">
+                    <Icon svg={ArrowRight} class="size-4 transition-transform group-hover:-rotate-45" />
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))
+    }
+
+    <p class="mt-10 text-sm text-muted">{p.footnote}</p>
+  </section>
+</Base>

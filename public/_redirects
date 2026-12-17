@@ -1,0 +1,5 @@
+# The small caps tool became a style inside the fancy text generator.
+/small-caps-generator     /fancy-text-generator/     301
+/small-caps-generator/    /fancy-text-generator/     301
+/de/small-caps-generator  /de/fancy-text-generator/  301
+/de/small-caps-generator/ /de/fancy-text-generator/  301

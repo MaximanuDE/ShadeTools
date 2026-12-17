@@ -1,0 +1,91 @@
+---
+/**
+ * Inputs shared by both Minecraft tools: text, color stops, blend mode and
+ * formatting. Tool-specific settings go into the default slot.
+ */
+import { Plus, ArrowLeftRight, Dices } from 'lucide-static';
+import Icon from '../ui/Icon.astro';
+import { t, type Lang } from '../../i18n';
+import { FORMATTING_KEYS } from '../../lib/minecraft';
+
+interface Props {
+  lang: Lang;
+  maxLength: number;
+}
+
+const { lang, maxLength } = Astro.props;
+const m = t(lang).mc;
+const modes = ['rgb', 'hsl', 'oklab'] as const;
+---
+
+<div class="card grid content-start gap-7 p-5 sm:p-7">
+  <div class="grid gap-2.5">
+    <label for="mc-text" class="label">{m.text}<span class="hint" id="mc-text-count"></span></label>
+    <input id="mc-text" type="text" class="input font-mono text-base" maxlength={maxLength} value="ShadeTools" placeholder={m.textPlaceholder} />
+  </div>
+
+  <div class="grid gap-3" data-stops>
+    <div class="label">
+      <span>{m.colors}</span>
+      <span class="flex gap-1">
+        <button type="button" class="btn btn-quiet text-xs" data-stops-reverse title={m.reverse}>
+          <Icon svg={ArrowLeftRight} class="size-3.5" />
+          <span class="max-xs:sr-only">{m.reverse}</span>
+        </button>
+        <button type="button" class="btn btn-quiet text-xs" data-stops-shuffle title={m.randomize}>
+          <Icon svg={Dices} class="size-3.5" />
+          <span class="max-xs:sr-only">{m.randomize}</span>
+        </button>
+      </span>
+    </div>
+    <ol class="grid gap-2 sm:grid-cols-2" data-stops-list></ol>
+    <button type="button" class="btn btn-ghost w-full border-dashed" data-stops-add>
+      <Icon svg={Plus} />
+      {m.addColor}
+    </button>
+    <div class="flex flex-wrap items-center gap-2 pt-1">
+      <span class="hint mr-1 uppercase">{m.presets}</span>
+      <div class="flex flex-wrap gap-2" data-stops-presets></div>
+    </div>
+  </div>
+
+  <fieldset class="grid gap-3">
+    <legend class="label mb-3">{m.mode}</legend>
+    <div class="segmented">
+      {
+        modes.map((mode) => (
+          <label>
+            <input type="radio" name="mc-mode" value={mode} checked={mode === 'oklab'} />
+            <span>{m.modes[mode].label}</span>
+            <small class="max-sm:hidden">{m.modes[mode].hint}</small>
+          </label>
+        ))
+      }
+    </div>
+  </fieldset>
+
+  <slot />
+
+  <fieldset class="grid gap-3">
+    <legend class="label mb-3">{m.formatting}</legend>
+    <div class="flex flex-wrap gap-2">
+      {
+        FORMATTING_KEYS.map((key) => (
+          <label class="chip">
+            <input type="checkbox" name={`fmt-${key}`} />
+            <span
+              class:list={{
+                'font-bold': key === 'bold',
+                italic: key === 'italic',
+                underline: key === 'underline',
+                'line-through': key === 'strikethrough',
+              }}
+            >
+              {m.fmt[key]}
+            </span>
+          </label>
+        ))
+      }
+    </div>
+  </fieldset>
+</div>

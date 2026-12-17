@@ -1,0 +1,45 @@
+---
+import { ShieldCheck } from 'lucide-static';
+import Base from './Base.astro';
+import Icon from '../components/ui/Icon.astro';
+import ToolGlyph from '../components/ui/ToolGlyph.astro';
+import { localizePath, t, type Lang } from '../i18n';
+import { getTool, toolPath, type ToolId } from '../data/tools';
+
+interface Props {
+  lang: Lang;
+  id: ToolId;
+}
+
+const { lang, id } = Astro.props;
+const d = t(lang);
+const tool = getTool(id);
+const copy = d.tools[id];
+---
+
+<Base lang={lang} title={copy.metaTitle} description={copy.metaDescription} path={toolPath(id)}>
+  <section class="container-page pt-10 pb-8 sm:pt-14">
+    <nav aria-label="Breadcrumb" class="mb-6 font-mono text-xs text-muted">
+      <ol class="flex flex-wrap items-center gap-1.5">
+        <li><a href={localizePath(lang, '/')} class="hover:text-accent">ShadeTools</a></li>
+        <li aria-hidden="true">/</li>
+        <li><a href={`${localizePath(lang, '/tools/')}#${tool.category}`} class="hover:text-accent">{d.categories[tool.category]}</a></li>
+      </ol>
+    </nav>
+    <div class="flex flex-col gap-5 sm:flex-row sm:items-start">
+      <ToolGlyph tool={tool} size="lg" transitionName />
+      <div class="max-w-3xl">
+        <h1 class="font-display text-4xl leading-[1.05] font-bold tracking-tight sm:text-5xl">{copy.name}</h1>
+        <p class="mt-3 text-lg text-ink-2">{copy.lead}</p>
+        <p class="mt-4 inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1 text-xs font-medium text-ok">
+          <Icon svg={ShieldCheck} class="size-3.5" />
+          {d.common.clientSide}
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="container-page pb-24">
+    <slot />
+  </section>
+</Base>

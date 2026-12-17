@@ -1,0 +1,206 @@
+---
+import { Pause, Play } from 'lucide-static';
+import McControls from '../mc/McControls.astro';
+import FormatSelect from '../mc/FormatSelect.astro';
+import CopyButton from '../ui/CopyButton.astro';
+import Icon from '../ui/Icon.astro';
+import { t, type Lang } from '../../i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const d = t(lang);
+const m = d.mc;
+const a = d.anim;
+const strings = {
+  colorN: m.colorN,
+  removeColor: m.removeColor,
+  characters: d.common.characters,
+  formatNotes: a.formatNotes,
+  frames: a.frames,
+  frame: a.frame,
+  play: a.play,
+  pause: a.pause,
+};
+const styles = Object.entries(a.styles) as [string, string][];
+---
+
+<div id="mc-tool" class="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]" data-strings={JSON.stringify(strings)}>
+  <McControls lang={lang} maxLength={80}>
+    <div class="grid gap-5 sm:grid-cols-2">
+      <div class="grid gap-2.5 sm:col-span-2">
+        <label for="anim-style" class="label">{a.style}</label>
+        <select id="anim-style" class="input">
+          {styles.map(([value, label]) => <option value={value}>{label}</option>)}
+        </select>
+      </div>
+      <div class="grid gap-2.5">
+        <label for="anim-band" class="label">{a.band}</label>
+        <input id="anim-band" type="number" class="input font-mono" min="1" max="10" value="1" inputmode="numeric" aria-describedby="anim-band-hint" />
+        <p id="anim-band-hint" class="hint">{a.bandHint}</p>
+      </div>
+      <div class="grid gap-2.5">
+        <label for="anim-interval" class="label">{a.interval}</label>
+        <input id="anim-interval" type="number" class="input font-mono" min="1" max="1000" value="2" inputmode="numeric" aria-describedby="anim-interval-hint" />
+        <p id="anim-interval-hint" class="hint">{a.intervalHint}</p>
+      </div>
+      <div class="grid gap-2.5 sm:col-span-2">
+        <label for="anim-name" class="label">{a.name}</label>
+        <input id="anim-name" type="text" class="input font-mono" maxlength="40" value="gradient" placeholder="gradient" spellcheck="false" />
+      </div>
+    </div>
+  </McControls>
+
+  <div class="grid gap-6 lg:sticky lg:top-24">
+    <div class="card grid gap-3 p-3">
+      <div class="flex items-center justify-between gap-3 px-2 pt-1">
+        <p class="eyebrow">{m.preview}</p>
+        <div class="flex items-center gap-2">
+          <span id="anim-counter" class="hint tabular-nums"></span>
+          <button type="button" id="anim-toggle" class="icon-btn size-8 rounded-lg" aria-pressed="true" aria-label={a.pause} title={a.pause}>
+            <span class="when-playing"><Icon svg={Pause} class="size-4" /></span>
+            <span class="when-paused hidden"><Icon svg={Play} class="size-4" /></span>
+          </button>
+        </div>
+      </div>
+      <div id="mc-stage" class="stage" aria-live="off" data-placeholder={a.previewPlaceholder}></div>
+      <div id="anim-scrub" class="flex h-1.5 gap-0.5 px-2 pb-1" aria-hidden="true"></div>
+    </div>
+
+    <div class="card grid gap-4 p-5 sm:p-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <span class="flex items-baseline gap-3">
+          <span id="mc-output-label" class="font-display text-lg font-bold">{a.output}</span>
+          <span id="anim-frames" class="hint"></span>
+        </span>
+        <div class="flex items-center gap-2">
+          <FormatSelect lang={lang} />
+          <CopyButton lang={lang} from="#mc-output" class="py-2" />
+        </div>
+      </div>
+      <output id="mc-output" aria-labelledby="mc-output-label" class="output max-h-96 text-[0.8rem] break-normal whitespace-pre" data-placeholder={a.outputPlaceholder}
+      ></output>
+      <p id="mc-note" class="text-sm text-muted"></p>
+      <p class="border-t border-line pt-4 text-sm text-muted">{a.tabNote}</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { buildAnimation, buildFrameLines, tabYaml, type Animation, type AnimationStyle } from '../../lib/minecraft';
+  import { createColorStops } from '../../scripts/color-stops';
+  import { createStage, readControls, type McStrings } from '../../scripts/mc-common';
+  import { format, prefersReducedMotion, readStrings, setOutput } from '../../scripts/dom';
+
+  type Strings = McStrings & { frames: string; frame: string; play: string; pause: string };
+
+  const root = document.getElementById('mc-tool')!;
+  const strings = readStrings<Strings>(root);
+  const $ = <T extends Element>(selector: string) => root.querySelector<T>(selector)!;
+
+  const stage = createStage($<HTMLElement>('#mc-stage'));
+  const output = $<HTMLOutputElement>('#mc-output');
+  const note = $<HTMLParagraphElement>('#mc-note');
+  const textCount = $<HTMLSpanElement>('#mc-text-count');
+  const framesLabel = $<HTMLSpanElement>('#anim-frames');
+  const counter = $<HTMLSpanElement>('#anim-counter');
+  const scrub = $<HTMLDivElement>('#anim-scrub');
+  const toggle = $<HTMLButtonElement>('#anim-toggle');
+
+  const clampInt = (value: string, min: number, max: number, fallback: number) => {
+    const n = Math.round(Number(value));
+    return Number.isFinite(n) && n >= min ? Math.min(n, max) : fallback;
+  };
+
+  let animation: Animation | null = null;
+  let frameIndex = 0;
+  let timer = 0;
+  let playing = !prefersReducedMotion();
+
+  function showFrame() {
+    if (!animation) return;
+    const total = animation.frames.length;
+    stage.recolor(animation.frames[frameIndex % total]!);
+    counter.textContent = `${(frameIndex % total) + 1}/${total}`;
+    scrub.querySelectorAll('span').forEach((bar, i) => bar.toggleAttribute('data-active', i === frameIndex % total));
+  }
+
+  function schedule(intervalTicks: number) {
+    clearInterval(timer);
+    if (!playing || !animation || animation.frames.length < 2) return;
+    // 1 game tick = 50 ms, same timing TAB uses for change-interval.
+    timer = window.setInterval(() => {
+      frameIndex = (frameIndex + 1) % animation!.frames.length;
+      showFrame();
+    }, Math.max(50, intervalTicks * 50));
+  }
+
+  function setPlaying(next: boolean) {
+    playing = next;
+    toggle.setAttribute('aria-pressed', String(playing));
+    const label = playing ? strings.pause : strings.play;
+    toggle.setAttribute('aria-label', label);
+    toggle.title = label;
+    toggle.querySelector('.when-playing')!.classList.toggle('hidden', !playing);
+    toggle.querySelector('.when-paused')!.classList.toggle('hidden', playing);
+    schedule(currentInterval());
+  }
+
+  const currentInterval = () => clampInt($<HTMLInputElement>('#anim-interval').value, 1, 1000, 2);
+
+  function update() {
+    const { text, mode, format: outputFormat, formatting } = readControls(root);
+    const band = clampInt($<HTMLInputElement>('#anim-band').value, 1, 10, 1);
+    const interval = currentInterval();
+    const style = Number($<HTMLSelectElement>('#anim-style').value) as AnimationStyle;
+    const name = $<HTMLInputElement>('#anim-name').value.trim() || 'gradient';
+    textCount.textContent = format(strings.characters, Array.from(text).length);
+    note.textContent = strings.formatNotes[outputFormat];
+    stage.setFormatting(formatting);
+
+    if (!text) {
+      clearInterval(timer);
+      animation = null;
+      stage.render([], []);
+      setOutput(output, '');
+      framesLabel.textContent = counter.textContent = '';
+      scrub.replaceChildren();
+      return;
+    }
+
+    const input = { text, stops: stops.get(), mode, formatting, band, style };
+    animation = buildAnimation(input);
+    frameIndex = 0;
+
+    const total = animation.frames.length;
+    stage.render(animation.chars, animation.frames[0]!);
+    framesLabel.textContent = format(total === 1 ? strings.frame : strings.frames, total);
+    scrub.replaceChildren(
+      ...animation.frames.map(() => {
+        const bar = document.createElement('span');
+        bar.className = 'flex-1 rounded-full bg-line-strong/60 transition-colors data-active:bg-accent';
+        return bar;
+      }),
+    );
+    showFrame();
+    schedule(interval);
+
+    setOutput(output, tabYaml(name, interval, buildFrameLines(outputFormat, input, animation)));
+  }
+
+  const stops = createColorStops(root.querySelector('[data-stops]')!, strings, update);
+
+  const onEvent = (event: Event) => {
+    if (!(event.target as Element).closest('[data-stops]')) update();
+  };
+  root.addEventListener('input', onEvent);
+  root.addEventListener('change', onEvent);
+  toggle.addEventListener('click', () => setPlaying(!playing));
+  // Don't burn CPU in background tabs.
+  document.addEventListener('visibilitychange', () => (document.hidden ? clearInterval(timer) : schedule(currentInterval())));
+
+  setPlaying(playing);
+  update();
+</script>

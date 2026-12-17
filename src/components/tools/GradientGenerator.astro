@@ -1,0 +1,86 @@
+---
+import McControls from '../mc/McControls.astro';
+import FormatSelect from '../mc/FormatSelect.astro';
+import CopyButton from '../ui/CopyButton.astro';
+import { t, type Lang } from '../../i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const d = t(lang);
+const m = d.mc;
+const strings = {
+  colorN: m.colorN,
+  removeColor: m.removeColor,
+  characters: d.common.characters,
+  formatNotes: m.formatNotes,
+};
+---
+
+<div id="mc-tool" class="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]" data-strings={JSON.stringify(strings)}>
+  <McControls lang={lang} maxLength={200} />
+
+  <div class="grid gap-6 lg:sticky lg:top-24">
+    <div class="card grid gap-3 p-3">
+      <p class="eyebrow px-2 pt-1">{m.preview}</p>
+      <div id="mc-stage" class="stage" aria-live="polite" data-placeholder={m.previewPlaceholder}></div>
+    </div>
+
+    <div class="card grid gap-4 p-5 sm:p-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <span class="flex items-baseline gap-3">
+          <span id="mc-output-label" class="font-display text-lg font-bold">{m.output}</span>
+          <span id="mc-output-count" class="hint"></span>
+        </span>
+        <div class="flex items-center gap-2">
+          <FormatSelect lang={lang} />
+          <CopyButton lang={lang} from="#mc-output" class="py-2" />
+        </div>
+      </div>
+      <output id="mc-output" aria-labelledby="mc-output-label" class="output max-h-80 text-[0.85rem]" data-placeholder={m.outputPlaceholder}
+      ></output>
+      <p id="mc-note" class="text-sm text-muted"></p>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { buildGradientOutput, gradientColors } from '../../lib/minecraft';
+  import { createColorStops } from '../../scripts/color-stops';
+  import { createStage, readControls, type McStrings } from '../../scripts/mc-common';
+  import { format, readStrings, setOutput } from '../../scripts/dom';
+
+  const root = document.getElementById('mc-tool')!;
+  const strings = readStrings<McStrings>(root);
+  const stage = createStage(root.querySelector<HTMLElement>('#mc-stage')!);
+  const output = root.querySelector<HTMLOutputElement>('#mc-output')!;
+  const note = root.querySelector<HTMLParagraphElement>('#mc-note')!;
+  const textCount = root.querySelector<HTMLSpanElement>('#mc-text-count')!;
+  const outputCount = root.querySelector<HTMLSpanElement>('#mc-output-count')!;
+
+  const stops = createColorStops(root.querySelector('[data-stops]')!, strings, update);
+
+  function update() {
+    const { text, mode, format: outputFormat, formatting } = readControls(root);
+    const input = { text, stops: stops.get(), mode, formatting };
+
+    stage.setFormatting(formatting);
+    stage.render(Array.from(text), gradientColors(input));
+
+    const code = buildGradientOutput(outputFormat, input);
+    setOutput(output, code);
+    note.textContent = strings.formatNotes[outputFormat];
+    textCount.textContent = format(strings.characters, Array.from(text).length);
+    outputCount.textContent = code ? format(strings.characters, code.length) : '';
+  }
+
+  // Color-stop edits already call update() through their own callback.
+  const onEvent = (event: Event) => {
+    if (!(event.target as Element).closest('[data-stops]')) update();
+  };
+  root.addEventListener('input', onEvent);
+  root.addEventListener('change', onEvent);
+  update();
+</script>

@@ -1,0 +1,85 @@
+---
+import { Font } from 'astro:assets';
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { languages, langs, localizePath, t, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+  /** Language-neutral path of this page, e.g. "/password-generator/". */
+  path: string;
+  noindex?: boolean;
+}
+
+const { lang, title, description, path, noindex = false } = Astro.props;
+const d = t(lang);
+const site = Astro.site!;
+const canonical = new URL(localizePath(lang, path), site).href;
+---
+
+<!doctype html>
+<html lang={languages[lang].htmlLang} data-copied={d.common.copied} data-copy-failed={d.common.copyFailed}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
+    {!noindex && <link rel="canonical" href={canonical} />}
+    {
+      !noindex &&
+        langs.map((code) => (
+          <link rel="alternate" hreflang={languages[code].htmlLang} href={new URL(localizePath(code, path), site).href} />
+        ))
+    }
+    {!noindex && <link rel="alternate" hreflang="x-default" href={new URL(localizePath('en', path), site).href} />}
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="ShadeTools" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={languages[lang].ogLocale} />
+    <meta name="twitter:card" content="summary" />
+
+    <meta name="theme-color" content="#f5f4f0" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0b0b0d" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <Font cssVariable="--font-geist" preload={[{ subset: 'latin' }]} />
+    <Font cssVariable="--font-bricolage" preload={[{ subset: 'latin' }]} />
+    <Font cssVariable="--font-geist-mono" />
+
+    <!-- Apply a stored theme override before first paint (no flash). -->
+    <script is:inline>
+      try {
+        const stored = localStorage.getItem('theme');
+        if (stored === 'light' || stored === 'dark') document.documentElement.dataset.theme = stored;
+      } catch {}
+    </script>
+  </head>
+  <body class="flex min-h-dvh flex-col">
+    <a
+      href="#main"
+      class="sr-only z-50 rounded-lg bg-accent px-4 py-2 font-semibold text-accent-ink focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+    >
+      {d.a11y.skipToContent}
+    </a>
+    <Header lang={lang} path={path} />
+    <main id="main" class="flex-1">
+      <slot />
+    </main>
+    <Footer lang={lang} />
+    <div id="sr-status" class="sr-only" role="status" aria-live="polite"></div>
+
+    <script>
+      import '../scripts/theme';
+      import '../scripts/copy';
+    </script>
+  </body>
+</html>

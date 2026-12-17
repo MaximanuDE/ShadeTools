@@ -1,0 +1,9 @@
+---
+import ToolsPage from '../../components/ToolsPage.astro';
+import { langStaticPaths } from '../../i18n';
+
+export const getStaticPaths = langStaticPaths;
+const { lang } = Astro.props;
+---
+
+<ToolsPage lang={lang} />

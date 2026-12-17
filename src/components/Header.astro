@@ -1,0 +1,157 @@
+---
+import { ChevronDown, Moon, Sun, Languages, ArrowRight } from 'lucide-static';
+import Icon from './ui/Icon.astro';
+import Logo from './ui/Logo.astro';
+import ToolGlyph from './ui/ToolGlyph.astro';
+import { languages, langs, localizePath, t, type Lang } from '../i18n';
+import { categories, toolPath, toolsByCategory } from '../data/tools';
+
+interface Props {
+  lang: Lang;
+  /** Language-neutral path of the current page, used for the language switch. */
+  path: string;
+}
+
+const { lang, path } = Astro.props;
+const d = t(lang);
+const current = Astro.url.pathname;
+---
+
+<header class="sticky top-0 z-40 border-b border-line/80 bg-bg/80 backdrop-blur-xl backdrop-saturate-150">
+  <div class="container-page flex h-16 items-center gap-3">
+    <a href={localizePath(lang, '/')} class="group mr-auto flex items-center gap-2.5 rounded-lg" aria-label={`${d.meta.siteName} — ${d.nav.home}`}>
+      <Logo class="size-7 transition-transform duration-500 ease-out-expo group-hover:rotate-90" />
+      <span class="font-display text-[1.2rem] font-bold tracking-tight">
+        Shade<span class="text-accent">Tools</span>
+      </span>
+    </a>
+
+    <nav aria-label={d.a11y.mainNav} class="flex items-center gap-2">
+      <button type="button" popovertarget="tools-menu" class="tools-trigger btn btn-quiet text-ink-2">
+        {d.nav.tools}
+        <Icon svg={ChevronDown} class="tools-caret size-4 transition-transform" />
+      </button>
+
+      <div id="tools-menu" popover class="tools-menu card shadow-pop">
+        <div class="grid gap-5 p-3 sm:grid-cols-2 sm:p-4">
+          {
+            categories.map((category) => (
+              <div>
+                <p class="eyebrow px-2 pb-2">{d.categories[category]}</p>
+                <ul class="grid gap-1">
+                  {toolsByCategory(category).map((tool) => {
+                    const href = localizePath(lang, toolPath(tool.id));
+                    return (
+                      <li>
+                        <a
+                          href={href}
+                          aria-current={current === href ? 'page' : undefined}
+                          class="flex items-center gap-3 rounded-xl p-2 transition-colors hover:bg-surface-2 aria-[current=page]:bg-accent-soft"
+                        >
+                          <ToolGlyph tool={tool} size="sm" />
+                          <span class="min-w-0">
+                            <span class="block text-sm font-semibold text-ink">{d.tools[tool.id].name}</span>
+                            <span class="block truncate text-xs text-muted">{d.tools[tool.id].short}</span>
+                          </span>
+                        </a>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            ))
+          }
+        </div>
+        <a
+          href={localizePath(lang, '/tools/')}
+          class="flex items-center justify-between border-t border-line px-5 py-3 text-sm font-medium text-ink-2 hover:text-accent"
+        >
+          {d.nav.allTools}
+          <Icon svg={ArrowRight} class="size-4" />
+        </a>
+      </div>
+
+      <div class="flex items-center rounded-xl border border-line bg-surface p-0.5" role="group" aria-label={d.a11y.langSwitch}>
+        <Icon svg={Languages} class="mx-1.5 hidden size-4 text-muted sm:block" />
+        {
+          langs.map((code) => (
+            <a
+              href={localizePath(code, path)}
+              hreflang={languages[code].htmlLang}
+              lang={languages[code].htmlLang}
+              aria-current={code === lang ? 'true' : undefined}
+              title={languages[code].label}
+              class="rounded-[0.6rem] px-2 py-1.5 font-mono text-xs font-medium text-muted transition-colors hover:text-ink aria-[current=true]:bg-surface-3 aria-[current=true]:text-ink"
+            >
+              {languages[code].short}
+            </a>
+          ))
+        }
+      </div>
+
+      <button type="button" class="icon-btn" data-theme-toggle aria-label={d.a11y.themeToggle} title={d.a11y.themeToggle}>
+        <Icon svg={Moon} class="size-[18px] dark:hidden" />
+        <Icon svg={Sun} class="hidden size-[18px] dark:block" />
+      </button>
+    </nav>
+  </div>
+</header>
+
+<style>
+  @reference "../styles/global.css";
+
+  .tools-trigger {
+    anchor-name: --tools-trigger;
+  }
+  .tools-trigger:has(+ .tools-menu:popover-open) .tools-caret {
+    rotate: 180deg;
+  }
+
+  .tools-menu {
+    position-anchor: --tools-trigger;
+    inset: auto;
+    top: anchor(bottom);
+    right: anchor(right);
+    margin: 0.5rem 0 0;
+    width: min(36rem, calc(100vw - 2rem));
+    position-try-fallbacks: flip-inline;
+    padding: 0;
+    color: inherit;
+    opacity: 0;
+    translate: 0 -6px;
+    transition:
+      opacity 0.18s,
+      translate 0.25s var(--ease-out-expo),
+      display 0.25s allow-discrete,
+      overlay 0.25s allow-discrete;
+  }
+  .tools-menu:popover-open {
+    opacity: 1;
+    translate: 0 0;
+  }
+  @starting-style {
+    .tools-menu:popover-open {
+      opacity: 0;
+      translate: 0 -6px;
+    }
+  }
+
+  @media (max-width: 40rem) {
+    .tools-menu {
+      position: fixed;
+      top: 4.5rem;
+      right: 1rem;
+      left: 1rem;
+      width: auto;
+    }
+  }
+
+  /* Browsers without anchor positioning: pin under the header. */
+  @supports not (anchor-name: --a) {
+    .tools-menu {
+      position: fixed;
+      top: 4.5rem;
+      right: max(1rem, calc((100vw - 72rem) / 2 + 2rem));
+    }
+  }
+</style>

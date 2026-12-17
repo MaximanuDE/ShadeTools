@@ -1,0 +1,35 @@
+---
+import { ArrowRight, House } from 'lucide-static';
+import Base from '../layouts/Base.astro';
+import Icon from './ui/Icon.astro';
+import { localizePath, t, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const d = t(lang);
+---
+
+<Base lang={lang} title={`${d.notFound.title} — ShadeTools`} description={d.notFound.lead} path="/" noindex>
+  <section class="container-page py-20 sm:py-28">
+    <p class="eyebrow">{d.notFound.eyebrow}</p>
+    <h1 class="mt-4 font-display text-[clamp(3rem,10vw,7rem)] leading-[0.9] font-extrabold tracking-[-0.04em]">
+      <span class="text-accent">404</span>
+      <span class="block text-[0.45em] tracking-tight">{d.notFound.heading}</span>
+    </h1>
+    <p class="mt-6 max-w-lg text-lg text-ink-2">{d.notFound.lead}</p>
+    <div class="mt-8 flex flex-wrap gap-3">
+      <a href={localizePath(lang, '/')} class="btn btn-primary">
+        <Icon svg={House} />
+        {d.notFound.back}
+      </a>
+      <a href={localizePath(lang, '/tools/')} class="btn btn-ghost">
+        {d.notFound.browse}
+        <Icon svg={ArrowRight} />
+      </a>
+    </div>
+
+  </section>
+</Base>

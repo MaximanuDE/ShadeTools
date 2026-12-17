@@ -1,0 +1,118 @@
+---
+import { Dices } from 'lucide-static';
+import CopyButton from '../ui/CopyButton.astro';
+import Icon from '../ui/Icon.astro';
+import { t, type Lang } from '../../i18n';
+import { FANCY_GROUPS, FANCY_STYLES } from '../../lib/fancy';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const d = t(lang);
+const f = d.fancy;
+const styleNames = f.styles as Record<string, string>;
+
+// Pre-rendered with the sample text, so results show before any JS runs.
+const rows = FANCY_STYLES.map((style) => ({ ...style, name: styleNames[style.id] ?? style.id, value: style.convert(f.sample) }));
+---
+
+<div id="ft-tool" class="grid gap-5" data-strings={JSON.stringify({ characters: d.common.characters })}>
+  <div class="card sticky top-20 z-10 grid gap-4 p-4 shadow-pop sm:p-5">
+    <div class="grid gap-2.5">
+      <label for="ft-input" class="label">{f.input}<span id="ft-count" class="hint"></span></label>
+      <textarea
+        id="ft-input"
+        rows="1"
+        maxlength="500"
+        class="input min-h-12 resize-none text-lg [field-sizing:content]"
+        placeholder={f.inputPlaceholder}>{f.sample}</textarea
+      >
+    </div>
+    <fieldset class="-mx-1 overflow-x-auto px-1 pb-0.5 [scrollbar-width:none]">
+      <legend class="sr-only">{f.filter}</legend>
+      <div class="flex w-max gap-1.5">
+        <label class="pill"><input type="radio" name="ft-group" value="all" checked />{f.all}</label>
+        {
+          FANCY_GROUPS.map((group) => (
+            <label class="pill">
+              <input type="radio" name="ft-group" value={group} />
+              {f.groups[group]}
+            </label>
+          ))
+        }
+      </div>
+    </fieldset>
+  </div>
+
+  <ul class="grid gap-2.5 md:grid-cols-2" id="ft-list">
+    {
+      rows.map((row) => (
+        <li data-group={row.group} class="card flex items-center gap-3 p-3.5 pl-5 transition-colors hover:border-line-strong">
+          <div class="min-w-0 flex-1">
+            <p class="hint">{row.name}</p>
+            <output
+              id={`ft-${row.id}`}
+              data-style={row.id}
+              data-value={row.value}
+              class:list={[
+                'mt-1 block text-xl leading-snug break-words whitespace-pre-wrap',
+                row.id === 'zalgo' && 'overflow-hidden py-2',
+              ]}
+            >
+              {row.value}
+            </output>
+          </div>
+          {row.id === 'zalgo' && (
+            <button type="button" id="ft-reroll" class="icon-btn size-11 shrink-0" aria-label={f.reroll} title={f.reroll}>
+              <Icon svg={Dices} class="size-[18px]" />
+            </button>
+          )}
+          <CopyButton lang={lang} from={`#ft-${row.id}`} iconOnly class="shrink-0" />
+        </li>
+      ))
+    }
+  </ul>
+  <p class="max-w-3xl text-sm text-muted">{f.note}</p>
+</div>
+
+<style>
+  /* Group filter in pure CSS: the checked radio hides the other groups. */
+  #ft-tool:has([name='ft-group'][value='classic']:checked) li:not([data-group='classic']),
+  #ft-tool:has([name='ft-group'][value='script']:checked) li:not([data-group='script']),
+  #ft-tool:has([name='ft-group'][value='framed']:checked) li:not([data-group='framed']),
+  #ft-tool:has([name='ft-group'][value='small']:checked) li:not([data-group='small']),
+  #ft-tool:has([name='ft-group'][value='effects']:checked) li:not([data-group='effects']) {
+    display: none;
+  }
+</style>
+
+<script>
+  import { FANCY_STYLES } from '../../lib/fancy';
+  import { format, readStrings } from '../../scripts/dom';
+
+  const root = document.getElementById('ft-tool')!;
+  const strings = readStrings<{ characters: string }>(root);
+  const input = root.querySelector<HTMLTextAreaElement>('#ft-input')!;
+  const count = root.querySelector<HTMLSpanElement>('#ft-count')!;
+  const outputs = new Map(
+    FANCY_STYLES.map((style) => [style, root.querySelector<HTMLOutputElement>(`#ft-${style.id}`)!] as const),
+  );
+
+  function render(only?: string) {
+    const text = input.value;
+    count.textContent = format(strings.characters, [...text].length);
+    for (const [style, output] of outputs) {
+      if (only && style.id !== only) continue;
+      const value = text ? style.convert(text) : '';
+      output.dataset.value = value;
+      output.textContent = value || '—';
+      output.classList.toggle('text-muted', !value);
+    }
+  }
+
+  input.addEventListener('input', () => render());
+  root.querySelector('#ft-reroll')?.addEventListener('click', () => render('zalgo'));
+  render();
+</script>

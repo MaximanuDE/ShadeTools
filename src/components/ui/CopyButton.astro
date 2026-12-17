@@ -1,0 +1,37 @@
+---
+import { Check, Copy } from 'lucide-static';
+import Icon from './Icon.astro';
+import { t, type Lang } from '../../i18n';
+
+interface Props {
+  lang: Lang;
+  /** CSS selector of the element whose data-value gets copied. */
+  from: string;
+  class?: string;
+  /** Show only the icon (label stays for screen readers). */
+  iconOnly?: boolean;
+  id?: string;
+}
+
+const { lang, from, class: className, iconOnly = false, id } = Astro.props;
+const d = t(lang);
+---
+
+<button
+  type="button"
+  id={id}
+  class:list={['btn btn-ghost', iconOnly && 'size-11 px-0', className]}
+  data-copy
+  data-copy-from={from}
+  aria-label={iconOnly ? d.common.copy : undefined}
+  title={d.common.copy}
+>
+  <span class="when-idle">
+    <Icon svg={Copy} />
+    {!iconOnly && d.common.copy}
+  </span>
+  <span class="when-copied">
+    <Icon svg={Check} />
+    {!iconOnly && d.common.copied}
+  </span>
+</button>

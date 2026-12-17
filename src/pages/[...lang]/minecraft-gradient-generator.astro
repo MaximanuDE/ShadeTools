@@ -1,0 +1,12 @@
+---
+import ToolLayout from '../../layouts/ToolLayout.astro';
+import GradientGenerator from '../../components/tools/GradientGenerator.astro';
+import { langStaticPaths } from '../../i18n';
+
+export const getStaticPaths = langStaticPaths;
+const { lang } = Astro.props;
+---
+
+<ToolLayout lang={lang} id="minecraft-gradient-generator">
+  <GradientGenerator lang={lang} />
+</ToolLayout>
