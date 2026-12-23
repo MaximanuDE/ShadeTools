@@ -26,7 +26,11 @@ const strings = {
 const styles = Object.entries(a.styles) as [string, string][];
 ---
 
-<div id="mc-tool" class="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]" data-strings={JSON.stringify(strings)}>
+<div
+  id="mc-tool"
+  class="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]"
+  data-strings={JSON.stringify(strings)}
+>
   <McControls lang={lang} maxLength={80}>
     <div class="grid gap-5 sm:grid-cols-2">
       <div class="grid gap-2.5 sm:col-span-2">
@@ -92,7 +96,7 @@ const styles = Object.entries(a.styles) as [string, string][];
     </div>
   </McControls>
 
-  <div class="grid gap-6 lg:sticky lg:top-24">
+  <div class="grid grid-cols-1 gap-6 lg:sticky lg:top-24">
     <div class="card grid gap-3 p-3">
       <div class="flex items-center justify-between gap-3 px-2 pt-1">
         <p class="eyebrow">{m.preview}</p>
@@ -119,7 +123,7 @@ const styles = Object.entries(a.styles) as [string, string][];
       <div id="anim-scrub" class="flex h-1.5 gap-0.5 px-2 pb-1" aria-hidden="true"></div>
     </div>
 
-    <div class="card grid gap-4 p-5 sm:p-6">
+    <div class="card grid grid-cols-1 gap-4 p-5 sm:p-6">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <span class="flex items-baseline gap-3">
           <span id="mc-output-label" class="font-display text-lg font-bold">
@@ -127,9 +131,9 @@ const styles = Object.entries(a.styles) as [string, string][];
           </span>
           <span id="anim-frames" class="hint"></span>
         </span>
-        <div class="flex items-center gap-2">
+        <div class="flex min-w-0 items-center gap-2">
           <FormatSelect lang={lang} />
-          <CopyButton lang={lang} from="#mc-output" class="py-2" />
+          <CopyButton lang={lang} from="#mc-output" class="shrink-0 py-2" />
         </div>
       </div>
       <output
@@ -207,11 +211,12 @@ const styles = Object.entries(a.styles) as [string, string][];
     schedule(currentInterval());
   }
 
+  const currentBand = () => clampInt($<HTMLInputElement>('#anim-band').value, 1, 10, 1);
   const currentInterval = () => clampInt($<HTMLInputElement>('#anim-interval').value, 1, 1000, 2);
 
   function update() {
     const { text, mode, format: outputFormat, formatting } = readControls(root);
-    const band = clampInt($<HTMLInputElement>('#anim-band').value, 1, 10, 1);
+    const band = currentBand();
     const interval = currentInterval();
     const style = Number($<HTMLSelectElement>('#anim-style').value) as AnimationStyle;
     const name = $<HTMLInputElement>('#anim-name').value.trim() || 'gradient';
@@ -255,7 +260,13 @@ const styles = Object.entries(a.styles) as [string, string][];
     if (!(event.target as Element).closest('[data-stops]')) update();
   };
   root.addEventListener('input', onEvent);
-  root.addEventListener('change', onEvent);
+  root.addEventListener('change', (event) => {
+    // Show the value that's really used once an out-of-range number is committed.
+    const target = event.target as HTMLInputElement;
+    if (target.id === 'anim-band') target.value = String(currentBand());
+    if (target.id === 'anim-interval') target.value = String(currentInterval());
+    onEvent(event);
+  });
   toggle.addEventListener('click', () => setPlaying(!playing));
   // Don't burn CPU in background tabs.
   document.addEventListener('visibilitychange', () => (document.hidden ? clearInterval(timer) : schedule(currentInterval())));

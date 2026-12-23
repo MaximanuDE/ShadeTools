@@ -71,10 +71,13 @@ function hslToRgb([h360, s100, l100]: Vec3): Vec3 {
 
 /** Hue takes the shorter way around the color wheel, so blends stay vivid. */
 function interpolateHsl(a: Vec3, b: Vec3, t: number): Vec3 {
-  let diff = b[0] - a[0];
+  // Greys have no hue of their own (it's stored as 0 = red) — borrow the other color's.
+  const from = a[1] === 0 ? b[0] : a[0];
+  const to = b[1] === 0 ? from : b[0];
+  let diff = to - from;
   if (diff > 180) diff -= 360;
   else if (diff < -180) diff += 360;
-  const h = (a[0] + diff * t + 360) % 360;
+  const h = (from + diff * t + 360) % 360;
   return [h, lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
 }
 

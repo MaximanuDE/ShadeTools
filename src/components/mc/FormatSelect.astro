@@ -22,7 +22,7 @@ const samples: Record<string, string> = {
 <label for="mc-format" class="sr-only">
   {m.format}
 </label>
-<select id="mc-format" class="input w-auto py-2 text-sm font-medium">
+<select id="mc-format" class="input w-auto min-w-0 py-2 text-sm font-medium text-ellipsis">
   {OUTPUT_FORMATS.map((format) => (
     <option value={format}>
       {m.formats[format]} — {samples[format]}

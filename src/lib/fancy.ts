@@ -26,6 +26,16 @@ const isLower = (ch: string) => ch >= 'a' && ch <= 'z';
 const isDigit = (ch: string) => ch >= '0' && ch <= '9';
 const offset = (ch: string, base: string) => ch.charCodeAt(0) - base.charCodeAt(0);
 
+const segmenter = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
+/** User-perceived characters, so emoji sequences (👨‍👩‍👧, flags) stay in one piece. */
+const graphemes = (text: string) => Array.from(segmenter.segment(text), (part) => part.segment);
+
+/** Uppercase only if it stays a single character ("ß" would become "SS"). */
+const upperOne = (ch: string) => {
+  const upper = ch.toUpperCase();
+  return upper.length === 1 ? upper : ch;
+};
+
 /** Splits into [base, ...combining marks] clusters after NFD decomposition. */
 function clusters(text: string): string[][] {
   const out: string[][] = [];
@@ -71,7 +81,9 @@ function mathAlphabet(upperA: number, digit0?: number, holes: Record<string, num
 const combine =
   (mark: string) =>
   (text: string): string =>
-    [...text].map((ch) => (ch === '\n' ? ch : ch + mark)).join('');
+    graphemes(text)
+      .map((ch) => (ch === '\n' ? ch : ch + mark))
+      .join('');
 
 /* ------------------------------------------------------------- tables */
 
@@ -124,7 +136,7 @@ const circled: CharMap = (ch) => {
 };
 
 const circledNegative: CharMap = (ch) => {
-  const upper = ch.toUpperCase();
+  const upper = upperOne(ch);
   if (isUpper(upper)) return cp(0x1f150 + offset(upper, 'A'));
   if (ch === '0') return '⓿';
   if (isDigit(ch)) return cp(0x2776 + offset(ch, '1'));
@@ -134,7 +146,7 @@ const circledNegative: CharMap = (ch) => {
 const squared =
   (start: number): CharMap =>
   (ch) => {
-    const upper = ch.toUpperCase();
+    const upper = upperOne(ch);
     return isUpper(upper) ? cp(start + offset(upper, 'A')) : undefined;
   };
 
@@ -158,7 +170,7 @@ const text = (map: CharMap) => (input: string) => mapText(input, map);
 const ZALGO_MARKS = Array.from({ length: 0x36f - 0x300 + 1 }, (_, i) => cp(0x300 + i));
 
 function zalgo(input: string): string {
-  return [...input]
+  return graphemes(input)
     .map((ch) => {
       if (/\s/.test(ch)) return ch;
       const count = 2 + Math.floor(Math.random() * 4);
@@ -170,8 +182,12 @@ function zalgo(input: string): string {
 }
 
 function upsideDown(input: string): string {
-  return clusters(input)
-    .map(([base, ...marks]) => (UPSIDE_DOWN[base!] ?? base) + marks.join(''))
+  return graphemes(input)
+    .map((ch) => {
+      const [base, ...marks] = [...ch.normalize('NFD')];
+      const flipped = UPSIDE_DOWN[base!];
+      return flipped === undefined ? ch : flipped + marks.join('');
+    })
     .reverse()
     .join('');
 }
@@ -236,7 +252,7 @@ export const FANCY_STYLES: FancyStyle[] = [
   { id: 'overline', group: 'effects', convert: combine('̅') },
   { id: 'slashed', group: 'effects', convert: combine('̸') },
   { id: 'upsideDown', group: 'effects', convert: upsideDown },
-  { id: 'spaced', group: 'effects', convert: (input) => [...input].join(' ') },
+  { id: 'spaced', group: 'effects', convert: (input) => graphemes(input).join(' ') },
   { id: 'zalgo', group: 'effects', convert: zalgo },
 ];
 

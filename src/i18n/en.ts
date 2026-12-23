@@ -199,6 +199,7 @@ export const en = {
     drop: 'Drop a file here or click to choose',
     dropHint: 'Read locally — never uploaded',
     reading: 'Reading…',
+    readError: 'Couldn’t read the file',
     encoding: 'Output',
     uppercase: 'Uppercase',
     results: 'Checksums',
@@ -229,7 +230,7 @@ export const en = {
     removeColor: 'Remove color {n}',
     colorN: 'Color {n}',
     reverse: 'Reverse',
-    randomize: 'Shuffle',
+    randomize: 'Randomize',
     presets: 'Presets',
     mode: 'Blending',
     modes: {

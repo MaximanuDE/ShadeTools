@@ -38,9 +38,9 @@
   --c-good: light-dark(#4a8a12, #a6e05a);
   --c-stage: #0e0e11;
 
+  /* light-dark() only takes colors, not whole shadows. */
   --shadow-pop:
-    light-dark(0 1px 0 rgb(0 0 0 / 0.04), 0 1px 0 rgb(255 255 255 / 0.03)),
-    0 24px 48px -24px light-dark(rgb(30 20 10 / 0.25), rgb(0 0 0 / 0.7));
+    0 1px 0 light-dark(rgb(0 0 0 / 0.04), rgb(255 255 255 / 0.03)), 0 24px 48px -24px light-dark(rgb(30 20 10 / 0.25), rgb(0 0 0 / 0.7));
 }
 
 :root[data-theme='light'] {
@@ -209,6 +209,11 @@ html[data-theme-switching] [data-theme-toggle] svg {
     outline-offset: 2px;
   }
 
+  /* Browsers default to min-content, which pushes wide content out of the card. */
+  fieldset {
+    min-width: 0;
+  }
+
   h1,
   h2,
   h3 {
@@ -325,16 +330,19 @@ html[data-theme-switching] [data-theme-toggle] svg {
     &:has(input:focus-visible) {
       @apply ring-2 ring-accent ring-offset-2 ring-offset-bg;
     }
+    &:has(input:disabled) {
+      @apply cursor-not-allowed opacity-45;
+    }
   }
 
   /* Segmented control built from radio inputs */
   .segmented {
     @apply inline-grid w-full auto-cols-fr grid-flow-col gap-1 rounded-xl border border-line bg-surface-2 p-1;
     & label {
-      @apply flex cursor-pointer flex-col items-center justify-center gap-0.5 rounded-lg px-3 py-2 text-center text-sm font-medium text-muted transition-[background-color,color,box-shadow] select-none hover:text-ink;
+      @apply relative flex cursor-pointer flex-col items-center justify-center gap-0.5 rounded-lg px-3 py-2 text-center text-sm font-medium text-muted transition-[background-color,color,box-shadow] select-none hover:text-ink;
     }
     & label:has(input:checked) {
-      @apply bg-surface text-ink shadow-[0_1px_2px_rgb(0_0_0/0.08),0_0_0_1px_var(--c-line)];
+      @apply bg-surface text-ink shadow-[0_1px_2px_rgb(0_0_0/0.08),0_0_0_1px_var(--c-line)] dark:bg-surface-3;
     }
     & label:has(input:focus-visible) {
       @apply ring-2 ring-accent;
@@ -349,7 +357,8 @@ html[data-theme-switching] [data-theme-toggle] svg {
 
   /* Pill-shaped radio filter */
   .pill {
-    @apply inline-flex cursor-pointer items-center rounded-full border border-line-strong bg-surface px-3.5 py-1.5 text-sm font-medium whitespace-nowrap text-ink-2 transition-colors select-none hover:border-ink/35 hover:text-ink;
+    /* relative: keeps the sr-only input inside the scrollable filter bar. */
+    @apply relative inline-flex cursor-pointer items-center rounded-full border border-line-strong bg-surface px-3.5 py-1.5 text-sm font-medium whitespace-nowrap text-ink-2 transition-colors select-none hover:border-ink/35 hover:text-ink;
     & input {
       @apply sr-only;
     }
@@ -419,7 +428,8 @@ html[data-theme-switching] [data-theme-toggle] svg {
 
   /* Minecraft-like preview stage (always dark, like in-game chat) */
   .stage {
-    @apply relative flex min-h-24 items-center justify-center overflow-hidden rounded-2xl border border-line bg-stage px-5 py-6 text-center font-mono text-2xl font-semibold tracking-wide break-all sm:text-[1.75rem];
+    /* Block, not flex: as flex items the per-character spans would lose spaces and never wrap. */
+    @apply relative block min-h-24 content-center overflow-hidden rounded-2xl border border-line bg-stage px-5 py-6 text-center font-mono text-2xl font-semibold tracking-wide wrap-anywhere whitespace-pre-wrap sm:text-[1.75rem];
     background-image:
       radial-gradient(circle at 1px 1px, rgb(255 255 255 / 0.06) 1px, transparent 0),
       radial-gradient(120% 80% at 50% 0%, rgb(255 255 255 / 0.06), transparent 60%);

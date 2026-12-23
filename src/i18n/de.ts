@@ -202,6 +202,7 @@ export const de: typeof en = {
     drop: 'Datei hier ablegen oder klicken zum Auswählen',
     dropHint: 'Wird lokal gelesen — nie hochgeladen',
     reading: 'Wird gelesen…',
+    readError: 'Datei konnte nicht gelesen werden',
     encoding: 'Ausgabe',
     uppercase: 'Großbuchstaben',
     results: 'Prüfsummen',
@@ -232,7 +233,7 @@ export const de: typeof en = {
     removeColor: 'Farbe {n} entfernen',
     colorN: 'Farbe {n}',
     reverse: 'Umkehren',
-    randomize: 'Mischen',
+    randomize: 'Zufällig',
     presets: 'Vorlagen',
     mode: 'Mischung',
     modes: {

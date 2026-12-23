@@ -49,7 +49,7 @@ export function createColorStops(root: HTMLElement, strings: Strings, onChange: 
     field.maxLength = 7;
     field.spellcheck = false;
     field.autocomplete = 'off';
-    field.className = 'w-full min-w-0 flex-1 bg-transparent font-mono text-sm uppercase outline-none aria-invalid:text-bad';
+    field.className = 'w-full min-w-0 flex-1 bg-transparent font-mono text-sm uppercase outline-none aria-[invalid=true]:text-bad';
     field.setAttribute('aria-label', `${strings.colorN.replace('{n}', String(index + 1))} (hex)`);
 
     picker.addEventListener('input', () => {
@@ -60,8 +60,11 @@ export function createColorStops(root: HTMLElement, strings: Strings, onChange: 
     });
     field.addEventListener('input', () => {
       const hex = normalizeHex(field.value);
-      field.toggleAttribute('aria-invalid', !hex);
-      if (!hex) return;
+      if (!hex) {
+        field.setAttribute('aria-invalid', 'true');
+        return;
+      }
+      field.removeAttribute('aria-invalid');
       colors[index] = hex;
       picker.value = hex;
       emit();
@@ -84,6 +87,8 @@ export function createColorStops(root: HTMLElement, strings: Strings, onChange: 
         colors.splice(index, 1);
         render();
         emit();
+        // The clicked button is gone — keep keyboard focus in the list.
+        list.children[Math.min(index, colors.length - 1)]?.querySelector<HTMLInputElement>('input[type="text"]')?.focus();
       });
       item.append(remove);
     }

@@ -12,6 +12,21 @@ type Theme = 'light' | 'dark';
 const systemTheme = (): Theme => (systemDark.matches ? 'dark' : 'light');
 const effectiveTheme = (): Theme => (root.dataset.theme as Theme | undefined) ?? systemTheme();
 
+/** Browser UI color: the media-based <meta> tags only know the OS theme, not the override. */
+const themeColors = Array.from(document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]'), (meta) => ({
+  meta,
+  theme: (meta.media.includes('dark') ? 'dark' : 'light') as Theme,
+  color: meta.content,
+}));
+
+function syncThemeColor() {
+  const override = root.dataset.theme;
+  for (const { meta, theme } of themeColors) {
+    meta.content = themeColors.find((entry) => entry.theme === (override ?? theme))!.color;
+  }
+}
+syncThemeColor();
+
 function apply(next: Theme) {
   if (next === systemTheme()) {
     delete root.dataset.theme;
@@ -20,6 +35,7 @@ function apply(next: Theme) {
     root.dataset.theme = next;
     localStorage.setItem(STORAGE_KEY, next);
   }
+  syncThemeColor();
 }
 
 /** Radius that covers the whole viewport from (x, y). */

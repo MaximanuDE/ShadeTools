@@ -61,10 +61,10 @@ function bbcode(chars: string[], colors: Colors, fmt: Formatting): string {
     })
     .join('');
   // BBCode has no obfuscated-text equivalent.
-  if (fmt.underline) out = `[UNDERLINE]${out}[/UNDERLINE]`;
-  if (fmt.strikethrough) out = `[STRIKETHROUGH]${out}[/STRIKETHROUGH]`;
-  if (fmt.italic) out = `[ITALIC]${out}[/ITALIC]`;
-  if (fmt.bold) out = `[BOLD]${out}[/BOLD]`;
+  if (fmt.underline) out = `[U]${out}[/U]`;
+  if (fmt.strikethrough) out = `[S]${out}[/S]`;
+  if (fmt.italic) out = `[I]${out}[/I]`;
+  if (fmt.bold) out = `[B]${out}[/B]`;
   return out;
 }
 
@@ -97,8 +97,11 @@ function wrapMiniMessage(inner: string, fmt: Formatting): string {
   return MM_TAGS.reduce((out, [key, tag]) => (fmt[key] ? `<${tag}>${out}</${tag}>` : out), inner);
 }
 
-const gradientTag = (stops: readonly string[], text: string) => `<gradient:${stops.join(':')}>${text}</gradient>`;
-const colorTag = (hex: string, text: string) => `<color:${hex}>${text}</color>`;
+/** Keeps typed "<red>" literal instead of letting MiniMessage parse it as a tag. */
+const escapeMiniMessage = (text: string) => text.replace(/[\\<]/g, '\\$&');
+
+const gradientTag = (stops: readonly string[], text: string) => `<gradient:${stops.join(':')}>${escapeMiniMessage(text)}</gradient>`;
+const colorTag = (hex: string, text: string) => `<color:${hex}>${escapeMiniMessage(text)}</color>`;
 
 /* ------------------------------------------------------ static gradient */
 
@@ -162,7 +165,8 @@ export type AnimationStyle = (typeof ANIMATION_STYLES)[keyof typeof ANIMATION_ST
  */
 export function easedStep(step: number, steps: number): number {
   if (steps < 1) return 0;
-  return Math.round(Math.abs(((2 * Math.asin(Math.sin(step * (Math.PI / (2 * steps))))) / Math.PI) * steps));
+  const phase = step % (2 * steps);
+  return phase <= steps ? phase : 2 * steps - phase;
 }
 
 /** Groups characters into bands that share one color per frame. */
@@ -222,17 +226,15 @@ export function buildAnimation({ text, stops, mode, band, style }: AnimationInpu
 }
 
 /**
- * One shifted copy of every original stop for frame `n`, so Adventure's
- * own <gradient> tag renders the scan without a color per character.
+ * Evenly spaced samples of frame `n` for Adventure's own <gradient> tag.
+ * The visible window usually contains the point where the scan folds back,
+ * so it takes more samples than there are stops to match the preview —
+ * but never more than one per color band.
  */
 function shiftedStops(n: number, stops: readonly string[], mode: BlendMode, totalSteps: number): string[] {
   const at = createGradient(stops, mode);
-  const out = stops.map((_, i) => {
-    const offset = totalSteps <= 0 ? 0 : (n + i * (totalSteps / stops.length)) % totalSteps;
-    return at(totalSteps <= 0 ? 0 : easedStep(offset, totalSteps) / totalSteps);
-  });
-  if (out.length < 2) out.push(out[0]!);
-  return out;
+  const samples = Math.max(2, Math.min(totalSteps + 1, Math.max(9, (stops.length - 1) * 4 + 1)));
+  return Array.from({ length: samples }, (_, i) => at(easedStep(n + (i * totalSteps) / (samples - 1), totalSteps) / totalSteps));
 }
 
 export function buildFrameLines(format: OutputFormat, input: AnimationInput, animation: Animation): string[] {
@@ -253,5 +255,8 @@ export function buildFrameLines(format: OutputFormat, input: AnimationInput, ani
 /** TAB plugin animations.yml entry. */
 export function tabYaml(name: string, interval: number, lines: string[]): string {
   const texts = lines.map((line) => `  - "${line.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`);
-  return `${name || 'gradient'}:\n  change-interval: ${interval}\n  texts:\n${texts.join('\n')}`;
+  const key = name || 'gradient';
+  // Anything beyond a plain word (spaces, ":", "#", …) has to be quoted to stay valid YAML.
+  const safeKey = /^[a-z_][\w-]*$/i.test(key) ? key : `'${key.replace(/'/g, "''")}'`;
+  return `${safeKey}:\n  change-interval: ${interval}\n  texts:\n${texts.join('\n')}`;
 }

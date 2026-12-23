@@ -12,7 +12,7 @@ const { lang } = Astro.props;
 const d = t(lang);
 const h = d.hash;
 const notes: Partial<Record<string, string>> = { MD5: h.md5Note, 'SHA-1': h.sha1Note };
-const strings = { match: h.match, noMatch: h.noMatch, reading: h.reading, characters: d.common.characters };
+const strings = { match: h.match, noMatch: h.noMatch, reading: h.reading, readError: h.readError, characters: d.common.characters };
 ---
 
 <div id="hu-tool" class="grid gap-6" data-strings={JSON.stringify(strings)}>
@@ -37,7 +37,7 @@ const strings = { match: h.match, noMatch: h.noMatch, reading: h.reading, charac
   </fieldset>
 
   <!-- Hash -->
-  <section id="hu-hash" class="grid items-start gap-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]" aria-label={h.tabs.hash}>
+  <section id="hu-hash" class="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]" aria-label={h.tabs.hash}>
     <div class="card grid content-start gap-6 p-5 sm:p-7">
       <fieldset class="grid gap-3">
         <legend class="label mb-3">{h.sourceLabel}</legend>
@@ -150,7 +150,7 @@ const strings = { match: h.match, noMatch: h.noMatch, reading: h.reading, charac
   </section>
 
   <!-- UUID -->
-  <section id="hu-uuid" class="grid items-start gap-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]" aria-label={h.tabs.uuid}>
+  <section id="hu-uuid" class="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]" aria-label={h.tabs.uuid}>
     <div class="card grid content-start gap-6 p-5 sm:p-7">
       <fieldset class="grid gap-3">
         <legend class="label mb-3">{h.version}</legend>
@@ -197,7 +197,7 @@ const strings = { match: h.match, noMatch: h.noMatch, reading: h.reading, charac
       <p class="text-sm text-muted">{h.uuidNote}</p>
     </div>
 
-    <div class="card grid gap-4 p-5 sm:p-6 lg:sticky lg:top-24">
+    <div class="card grid grid-cols-1 gap-4 p-5 sm:p-6 lg:sticky lg:top-24">
       <div class="flex items-center justify-between gap-3">
         <span id="hu-uuid-label" class="font-display text-lg font-bold">
           {h.uuidOutput}
@@ -235,7 +235,7 @@ const strings = { match: h.match, noMatch: h.noMatch, reading: h.reading, charac
   import { format, readStrings, setOutput, syncRangeFill } from '../../scripts/dom';
 
   const root = document.getElementById('hu-tool')!;
-  const strings = readStrings<{ match: string; noMatch: string; reading: string; characters: string }>(root);
+  const strings = readStrings<{ match: string; noMatch: string; reading: string; readError: string; characters: string }>(root);
   const $ = <T extends Element>(selector: string) => root.querySelector<T>(selector)!;
   const radio = (name: string) => $<HTMLInputElement>(`[name="${name}"]:checked`).value;
   const checked = (name: string) => $<HTMLInputElement>(`[name="${name}"]`).checked;
@@ -276,8 +276,10 @@ const strings = { match: h.match, noMatch: h.noMatch, reading: h.reading, charac
 
   function renderDigests() {
     const encoding = radio('hu-encoding') as 'hex' | 'base64';
+    // Base64 is case-sensitive, so the uppercase option only applies to hex.
+    $<HTMLInputElement>('[name="hu-upper"]').disabled = encoding !== 'hex';
     const upper = checked('hu-upper');
-    const expected = compareInput.value.trim();
+    const expected = digests ? compareInput.value.trim() : '';
     const matches: string[] = [];
 
     for (const algorithm of HASH_ALGORITHMS) {
@@ -318,8 +320,18 @@ const strings = { match: h.match, noMatch: h.noMatch, reading: h.reading, charac
       if (textInput.value) data = new TextEncoder().encode(textInput.value);
     } else if (file) {
       fileMeta.textContent = strings.reading;
-      data = new Uint8Array(await file.arrayBuffer());
-      if (current === run) fileMeta.textContent = formatBytes(file.size);
+      // Don't leave the previous file's checksums next to the new name.
+      digests = null;
+      renderDigests();
+      const { size } = file;
+      try {
+        data = new Uint8Array(await file.arrayBuffer());
+      } catch {
+        if (current === run) fileMeta.textContent = strings.readError;
+        return;
+      }
+      if (current !== run) return;
+      fileMeta.textContent = formatBytes(size);
     }
 
     const result = data ? await digestAll(data) : null;
@@ -336,6 +348,8 @@ const strings = { match: h.match, noMatch: h.noMatch, reading: h.reading, charac
   }
 
   textInput.addEventListener('input', () => void computeDigests());
+  // Lets the same file be picked again after it changed on disk.
+  fileInput.addEventListener('click', () => (fileInput.value = ''));
   fileInput.addEventListener('change', () => setFile(fileInput.files?.[0] ?? null));
   for (const name of ['hu-source'])
     root.querySelectorAll(`[name="${name}"]`).forEach((el) => el.addEventListener('change', () => void computeDigests()));
