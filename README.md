@@ -67,4 +67,4 @@ From the CLI: `npm run deploy`.
 ## Notes
 
 - **Passwords** use `crypto.getRandomValues` with rejection sampling. The entropy estimate counts only random choices. History lives in memory only and is gone on reload.
-- **Minecraft output** is byte-for-byte identical to the previous implementation (verified across all formats, blend modes, styles and band sizes). Color math was originally ported from birdflop/web.
+- **Minecraft** color math was originally ported from birdflop/web.
