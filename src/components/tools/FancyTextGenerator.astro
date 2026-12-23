@@ -64,11 +64,11 @@ const rows = FANCY_STYLES.map((style) => ({ ...style, name: styleNames[style.id]
           </output>
         </div>
         {row.id === 'zalgo' && (
-          <button type="button" id="ft-reroll" class="icon-btn size-11 shrink-0" aria-label={f.reroll} title={f.reroll}>
+          <button type="button" id="ft-reroll" class="icon-btn size-11" aria-label={f.reroll} title={f.reroll}>
             <Dices class="size-[18px]" />
           </button>
         )}
-        <CopyButton lang={lang} from={`#ft-${row.id}`} iconOnly class="shrink-0" />
+        <CopyButton lang={lang} from={`#ft-${row.id}`} iconOnly />
       </li>
     ))}
   </ul>

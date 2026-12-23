@@ -18,24 +18,10 @@ export function t(lang: Lang): Dictionary {
   return dictionaries[lang];
 }
 
-export function isLang(value: unknown): value is Lang {
-  return typeof value === 'string' && value in languages;
-}
-
 /** Prefixes a root-relative path with the locale segment (English has none). */
 export function localizePath(lang: Lang, path = '/'): string {
   const clean = path.startsWith('/') ? path : `/${path}`;
   return lang === defaultLang ? clean : `/${lang}${clean}`;
-}
-
-/** Strips a leading locale segment, so a path can be re-localized. */
-export function unlocalizePath(pathname: string): string {
-  for (const lang of langs) {
-    if (lang === defaultLang) continue;
-    if (pathname === `/${lang}` || pathname === `/${lang}/`) return '/';
-    if (pathname.startsWith(`/${lang}/`)) return pathname.slice(lang.length + 1);
-  }
-  return pathname;
 }
 
 /** getStaticPaths helper for `[...lang]` routes: `/` for English, `/de/` for German. */

@@ -17,20 +17,20 @@ const current = Astro.url.pathname;
 ---
 
 <header class="scroll-header sticky top-0 z-40 border-b border-line/80 bg-bg/80 backdrop-blur-xl backdrop-saturate-150">
-  <div class="container-page flex h-16 items-center gap-3 max-xs:gap-1">
+  <div class="container-page flex h-16 items-center gap-1">
     <a
       href={localizePath(lang, '/')}
-      class="group mr-auto flex items-center gap-2.5 rounded-lg max-xs:gap-1.5"
+      class="group mr-auto flex items-center gap-1.5 rounded-lg"
       aria-label={`${d.meta.siteName} — ${d.nav.home}`}
     >
       <Logo class="size-7 transition-transform duration-500 ease-out-expo group-hover:rotate-90" />
-      <span class="font-display text-[1.2rem] font-bold tracking-tight max-xs:text-[1.05rem] max-[22rem]:sr-only">
+      <span class="font-display text-[1.05rem] font-bold tracking-tight max-[22rem]:sr-only">
         Shade<span class="text-accent">Tools</span>
       </span>
     </a>
 
-    <nav aria-label={d.a11y.mainNav} class="flex items-center gap-2 max-xs:gap-1">
-      <button type="button" popovertarget="tools-menu" class="tools-trigger btn btn-quiet text-ink-2 max-xs:gap-1 max-xs:px-1.5">
+    <nav aria-label={d.a11y.mainNav} class="flex items-center gap-1">
+      <button type="button" popovertarget="tools-menu" class="tools-trigger btn btn-quiet gap-1 px-1.5 text-ink-2">
         {d.nav.tools}
         <ChevronDown class="tools-caret size-4 transition-transform" />
       </button>
@@ -82,7 +82,7 @@ const current = Astro.url.pathname;
             lang={languages[code].htmlLang}
             aria-current={code === lang ? 'true' : undefined}
             title={languages[code].label}
-            class="inline-flex items-center rounded-[0.55rem] px-2.5 font-mono text-xs font-medium text-muted transition-colors hover:text-ink aria-[current=true]:bg-surface-3 aria-[current=true]:text-ink max-xs:px-1.5"
+            class="inline-flex items-center rounded-[0.55rem] px-1.5 font-mono text-xs font-medium text-muted transition-colors hover:text-ink aria-[current=true]:bg-surface-3 aria-[current=true]:text-ink"
           >
             {languages[code].short}
           </a>

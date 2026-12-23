@@ -38,7 +38,7 @@ const strings = {
         </span>
         <div class="flex min-w-0 items-center gap-2">
           <FormatSelect lang={lang} />
-          <CopyButton lang={lang} from="#mc-output" class="shrink-0 py-2" />
+          <CopyButton lang={lang} from="#mc-output" class="py-2" />
         </div>
       </div>
       <output
@@ -66,7 +66,7 @@ const strings = {
   const textCount = root.querySelector<HTMLSpanElement>('#mc-text-count')!;
   const outputCount = root.querySelector<HTMLSpanElement>('#mc-output-count')!;
 
-  const stops = createColorStops(root.querySelector('[data-stops]')!, strings, update);
+  const stops = createColorStops(root.querySelector('[data-stops]')!, strings);
 
   function update() {
     const { text, mode, format: outputFormat, formatting } = readControls(root);
@@ -82,11 +82,6 @@ const strings = {
     outputCount.textContent = code ? format(strings.characters, code.length) : '';
   }
 
-  // Color-stop edits already call update() through their own callback.
-  const onEvent = (event: Event) => {
-    if (!(event.target as Element).closest('[data-stops]')) update();
-  };
-  root.addEventListener('input', onEvent);
-  root.addEventListener('change', onEvent);
+  root.addEventListener('input', update);
   update();
 </script>

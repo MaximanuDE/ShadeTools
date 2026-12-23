@@ -116,7 +116,9 @@ const styles = Object.entries(a.styles) as [string, string][];
         </div>
       </div>
       <div id="mc-stage" class="stage" aria-live="off" data-placeholder={a.previewPlaceholder}></div>
-      <div id="anim-scrub" class="flex h-1.5 gap-0.5 px-2 pb-1" aria-hidden="true"></div>
+      <div class="mx-2 mb-1 h-1 overflow-hidden rounded-full bg-surface-3" aria-hidden="true">
+        <div id="anim-progress" class="h-full w-0 rounded-full bg-accent"></div>
+      </div>
     </div>
 
     <div class="card grid gap-4 p-5 sm:p-6">
@@ -129,7 +131,7 @@ const styles = Object.entries(a.styles) as [string, string][];
         </span>
         <div class="flex min-w-0 items-center gap-2">
           <FormatSelect lang={lang} />
-          <CopyButton lang={lang} from="#mc-output" class="shrink-0 py-2" />
+          <CopyButton lang={lang} from="#mc-output" class="py-2" />
         </div>
       </div>
       <output
@@ -162,13 +164,16 @@ const styles = Object.entries(a.styles) as [string, string][];
   const textCount = $<HTMLSpanElement>('#mc-text-count');
   const framesLabel = $<HTMLSpanElement>('#anim-frames');
   const counter = $<HTMLSpanElement>('#anim-counter');
-  const scrub = $<HTMLDivElement>('#anim-scrub');
+  const progress = $<HTMLDivElement>('#anim-progress');
+  const bandInput = $<HTMLInputElement>('#anim-band');
+  const intervalInput = $<HTMLInputElement>('#anim-interval');
   const toggle = $<HTMLButtonElement>('#anim-toggle');
 
-  const clampInt = (value: string, min: number, max: number, fallback: number) => {
-    const n = Math.round(Number(value));
-    return Number.isFinite(n) && n >= min ? Math.min(n, max) : fallback;
-  };
+  /** Current value of a number field, held within its own min/max attributes. */
+  function readInt(input: HTMLInputElement): number {
+    if (!input.value) return Number(input.defaultValue);
+    return Math.min(Number(input.max), Math.max(Number(input.min), Math.round(input.valueAsNumber)));
+  }
 
   let animation: Animation | null = null;
   let frameIndex = 0;
@@ -178,12 +183,12 @@ const styles = Object.entries(a.styles) as [string, string][];
   function showFrame() {
     if (!animation) return;
     const total = animation.frames.length;
-    stage.recolor(animation.frames[frameIndex % total]!);
-    counter.textContent = `${(frameIndex % total) + 1}/${total}`;
-    scrub.querySelectorAll('span').forEach((bar, i) => bar.toggleAttribute('data-active', i === frameIndex % total));
+    stage.recolor(animation.frames[frameIndex]!);
+    counter.textContent = `${frameIndex + 1}/${total}`;
+    progress.style.width = `${((frameIndex + 1) / total) * 100}%`;
   }
 
-  function schedule(intervalTicks: number) {
+  function schedule() {
     clearInterval(timer);
     if (!playing || !animation || animation.frames.length < 2) return;
     // 1 game tick = 50 ms, same timing TAB uses for change-interval.
@@ -192,7 +197,7 @@ const styles = Object.entries(a.styles) as [string, string][];
         frameIndex = (frameIndex + 1) % animation!.frames.length;
         showFrame();
       },
-      Math.max(50, intervalTicks * 50),
+      readInt(intervalInput) * 50,
     );
   }
 
@@ -204,16 +209,12 @@ const styles = Object.entries(a.styles) as [string, string][];
     toggle.title = label;
     toggle.querySelector('.when-playing')!.classList.toggle('hidden', !playing);
     toggle.querySelector('.when-paused')!.classList.toggle('hidden', playing);
-    schedule(currentInterval());
+    schedule();
   }
-
-  const currentBand = () => clampInt($<HTMLInputElement>('#anim-band').value, 1, 10, 1);
-  const currentInterval = () => clampInt($<HTMLInputElement>('#anim-interval').value, 1, 1000, 2);
 
   function update() {
     const { text, mode, format: outputFormat, formatting } = readControls(root);
-    const band = currentBand();
-    const interval = currentInterval();
+    const band = readInt(bandInput);
     const style = Number($<HTMLSelectElement>('#anim-style').value) as AnimationStyle;
     const name = $<HTMLInputElement>('#anim-name').value.trim() || 'gradient';
     textCount.textContent = format(strings.characters, Array.from(text).length);
@@ -226,7 +227,7 @@ const styles = Object.entries(a.styles) as [string, string][];
       stage.render([], []);
       setOutput(output, '');
       framesLabel.textContent = counter.textContent = '';
-      scrub.replaceChildren();
+      progress.style.width = '0';
       return;
     }
 
@@ -237,38 +238,20 @@ const styles = Object.entries(a.styles) as [string, string][];
     const total = animation.frames.length;
     stage.render(animation.chars, animation.frames[0]!);
     framesLabel.textContent = format(total === 1 ? strings.frame : strings.frames, total);
-    // Many frames: tighter gaps, or the gaps alone would be wider than the card.
-    scrub.classList.toggle('gap-0.5', total <= 60);
-    scrub.classList.toggle('gap-px', total > 60);
-    scrub.replaceChildren(
-      ...animation.frames.map(() => {
-        const bar = document.createElement('span');
-        bar.className = 'flex-1 rounded-full bg-line-strong/60 transition-colors data-active:bg-accent';
-        return bar;
-      }),
-    );
     showFrame();
-    schedule(interval);
+    schedule();
 
-    setOutput(output, tabYaml(name, interval, buildFrameLines(outputFormat, input, animation)));
+    setOutput(output, tabYaml(name, readInt(intervalInput), buildFrameLines(outputFormat, input, animation)));
   }
 
-  const stops = createColorStops(root.querySelector('[data-stops]')!, strings, update);
+  const stops = createColorStops(root.querySelector('[data-stops]')!, strings);
 
-  const onEvent = (event: Event) => {
-    if (!(event.target as Element).closest('[data-stops]')) update();
-  };
-  root.addEventListener('input', onEvent);
-  root.addEventListener('change', (event) => {
-    // Show the value that's really used once an out-of-range number is committed.
-    const target = event.target as HTMLInputElement;
-    if (target.id === 'anim-band') target.value = String(currentBand());
-    if (target.id === 'anim-interval') target.value = String(currentInterval());
-    onEvent(event);
-  });
+  root.addEventListener('input', update);
+  // Show the value that's really used once editing is done.
+  for (const field of [bandInput, intervalInput]) field.addEventListener('change', () => (field.value = String(readInt(field))));
   toggle.addEventListener('click', () => setPlaying(!playing));
   // Don't burn CPU in background tabs.
-  document.addEventListener('visibilitychange', () => (document.hidden ? clearInterval(timer) : schedule(currentInterval())));
+  document.addEventListener('visibilitychange', () => (document.hidden ? clearInterval(timer) : schedule()));
 
   setPlaying(playing);
   update();

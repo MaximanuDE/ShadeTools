@@ -30,7 +30,7 @@ const randomGlyph = () => GLYPHS[Math.floor(Math.random() * GLYPHS.length)]!;
 export function createStage(stage: HTMLElement) {
   let spans: HTMLSpanElement[] = [];
   let chars: string[] = [];
-  let obfuscate = false;
+  let scrambling = false;
   let timer = 0;
 
   function scramble() {
@@ -39,18 +39,14 @@ export function createStage(stage: HTMLElement) {
     });
   }
 
-  function tick() {
-    if (obfuscate && !prefersReducedMotion()) scramble();
-  }
-
   function setFormatting(formatting: Formatting) {
     stage.classList.toggle('fmt-bold', formatting.bold);
     stage.classList.toggle('fmt-italic', formatting.italic);
     stage.classList.toggle('fmt-underline', formatting.underline);
     stage.classList.toggle('fmt-strikethrough', formatting.strikethrough);
-    obfuscate = formatting.obfuscate;
+    scrambling = formatting.obfuscate && !prefersReducedMotion();
     clearInterval(timer);
-    if (obfuscate && !prefersReducedMotion()) timer = window.setInterval(tick, 60);
+    if (scrambling) timer = window.setInterval(scramble, 60);
   }
 
   /** Full re-render: new text and colors. */
@@ -64,7 +60,7 @@ export function createStage(stage: HTMLElement) {
       return span;
     });
     stage.replaceChildren(...spans);
-    tick();
+    if (scrambling) scramble();
   }
 
   /** Cheap update for animation frames: only recolor existing spans. */

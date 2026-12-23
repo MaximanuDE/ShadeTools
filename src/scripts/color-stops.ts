@@ -1,7 +1,8 @@
 /**
  * The editable list of gradient color stops shared by both Minecraft tools:
  * native color picker + hex field per stop, add / remove / reverse / shuffle,
- * and one-click presets.
+ * and one-click presets. Every change reaches the tool as a bubbling `input`
+ * event, exactly like its other form fields.
  */
 import { normalizeHex, randomHex } from '../lib/color';
 
@@ -25,13 +26,13 @@ interface Strings {
   removeColor: string;
 }
 
-export function createColorStops(root: HTMLElement, strings: Strings, onChange: (colors: string[]) => void) {
+export function createColorStops(root: HTMLElement, strings: Strings) {
   const list = root.querySelector<HTMLOListElement>('[data-stops-list]')!;
   const add = root.querySelector<HTMLButtonElement>('[data-stops-add]')!;
   const presetBar = root.querySelector<HTMLElement>('[data-stops-presets]')!;
   let colors = [...DEFAULT_STOPS];
 
-  const emit = () => onChange([...colors]);
+  const emit = () => list.dispatchEvent(new Event('input', { bubbles: true }));
 
   function row(hex: string, index: number): HTMLLIElement {
     const item = document.createElement('li');
@@ -47,31 +48,25 @@ export function createColorStops(root: HTMLElement, strings: Strings, onChange: 
     field.type = 'text';
     field.value = hex.toUpperCase();
     field.maxLength = 7;
+    field.required = true;
+    field.pattern = '#?([0-9a-fA-F]{3}|[0-9a-fA-F]{6})';
     field.spellcheck = false;
     field.autocomplete = 'off';
-    field.className = 'w-full min-w-0 flex-1 bg-transparent font-mono text-sm uppercase outline-none aria-[invalid=true]:text-bad';
+    field.className = 'w-full min-w-0 flex-1 bg-transparent font-mono text-sm uppercase outline-none invalid:text-bad';
     field.setAttribute('aria-label', `${strings.colorN.replace('{n}', String(index + 1))} (hex)`);
 
     picker.addEventListener('input', () => {
       colors[index] = picker.value;
       field.value = picker.value.toUpperCase();
-      field.removeAttribute('aria-invalid');
-      emit();
     });
     field.addEventListener('input', () => {
       const hex = normalizeHex(field.value);
-      if (!hex) {
-        field.setAttribute('aria-invalid', 'true');
-        return;
-      }
-      field.removeAttribute('aria-invalid');
+      if (!hex) return;
       colors[index] = hex;
       picker.value = hex;
-      emit();
     });
     field.addEventListener('blur', () => {
       field.value = colors[index]!.toUpperCase();
-      field.removeAttribute('aria-invalid');
     });
 
     item.append(picker, field);
@@ -83,13 +78,7 @@ export function createColorStops(root: HTMLElement, strings: Strings, onChange: 
       remove.setAttribute('aria-label', strings.removeColor.replace('{n}', String(index + 1)));
       remove.innerHTML =
         '<svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>';
-      remove.addEventListener('click', () => {
-        colors.splice(index, 1);
-        render();
-        emit();
-        // The clicked button is gone — keep keyboard focus in the list.
-        list.children[Math.min(index, colors.length - 1)]?.querySelector<HTMLInputElement>('input[type="text"]')?.focus();
-      });
+      remove.addEventListener('click', () => set(colors.filter((_, i) => i !== index)));
       item.append(remove);
     }
     return item;

@@ -231,9 +231,9 @@ export function buildAnimation({ text, stops, mode, band, style }: AnimationInpu
  * so it takes more samples than there are stops to match the preview —
  * but never more than one per color band.
  */
-function shiftedStops(n: number, stops: readonly string[], mode: BlendMode, totalSteps: number): string[] {
+function frameStops(n: number, stops: readonly string[], mode: BlendMode, totalSteps: number): string[] {
   const at = createGradient(stops, mode);
-  const samples = Math.max(2, Math.min(totalSteps + 1, Math.max(9, (stops.length - 1) * 4 + 1)));
+  const samples = Math.min(totalSteps + 1, stops.length * 4 + 1);
   return Array.from({ length: samples }, (_, i) => at(easedStep(n + (i * totalSteps) / (samples - 1), totalSteps) / totalSteps));
 }
 
@@ -244,7 +244,7 @@ export function buildFrameLines(format: OutputFormat, input: AnimationInput, ani
       const inner =
         style === ANIMATION_STYLES.FULL_TEXT_CYCLE
           ? colorTag(colors.find(Boolean) ?? stops[0]!, text)
-          : gradientTag(shiftedStops(animation.steps[index]!, stops, mode, animation.totalSteps), text);
+          : gradientTag(frameStops(animation.steps[index]!, stops, mode, animation.totalSteps), text);
       return wrapMiniMessage(inner, formatting);
     }
     // Compact JSON: a pretty-printed component would break the YAML list.
@@ -255,8 +255,7 @@ export function buildFrameLines(format: OutputFormat, input: AnimationInput, ani
 /** TAB plugin animations.yml entry. */
 export function tabYaml(name: string, interval: number, lines: string[]): string {
   const texts = lines.map((line) => `  - "${line.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`);
-  const key = name || 'gradient';
   // Anything beyond a plain word (spaces, ":", "#", …) has to be quoted to stay valid YAML.
-  const safeKey = /^[a-z_][\w-]*$/i.test(key) ? key : `'${key.replace(/'/g, "''")}'`;
-  return `${safeKey}:\n  change-interval: ${interval}\n  texts:\n${texts.join('\n')}`;
+  const key = /^[a-z_][\w-]*$/i.test(name) ? name : `'${name.replace(/'/g, "''")}'`;
+  return `${key}:\n  change-interval: ${interval}\n  texts:\n${texts.join('\n')}`;
 }

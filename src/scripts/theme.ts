@@ -12,20 +12,13 @@ type Theme = 'light' | 'dark';
 const systemTheme = (): Theme => (systemDark.matches ? 'dark' : 'light');
 const effectiveTheme = (): Theme => (root.dataset.theme as Theme | undefined) ?? systemTheme();
 
-/** Browser UI color: the media-based <meta> tags only know the OS theme, not the override. */
-const themeColors = Array.from(document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]'), (meta) => ({
-  meta,
-  theme: (meta.media.includes('dark') ? 'dark' : 'light') as Theme,
-  color: meta.content,
-}));
-
+/** Browser UI color follows the page: the <meta> media queries only know the OS theme, not an override. */
 function syncThemeColor() {
-  const override = root.dataset.theme;
-  for (const { meta, theme } of themeColors) {
-    meta.content = themeColors.find((entry) => entry.theme === (override ?? theme))!.color;
-  }
+  const color = getComputedStyle(root).backgroundColor;
+  for (const meta of document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')) meta.content = color;
 }
 syncThemeColor();
+systemDark.addEventListener('change', syncThemeColor);
 
 function apply(next: Theme) {
   if (next === systemTheme()) {

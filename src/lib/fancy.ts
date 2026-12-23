@@ -21,42 +21,23 @@ export interface FancyStyle {
 /* ------------------------------------------------------------ helpers */
 
 const cp = (code: number) => String.fromCodePoint(code);
-const isUpper = (ch: string) => ch >= 'A' && ch <= 'Z';
-const isLower = (ch: string) => ch >= 'a' && ch <= 'z';
-const isDigit = (ch: string) => ch >= '0' && ch <= '9';
+const isUpper = (ch: string) => /^[A-Z]$/.test(ch);
+const isLower = (ch: string) => /^[a-z]$/.test(ch);
+const isDigit = (ch: string) => /^[0-9]$/.test(ch);
 const offset = (ch: string, base: string) => ch.charCodeAt(0) - base.charCodeAt(0);
 
 const segmenter = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
 /** User-perceived characters, so emoji sequences (👨‍👩‍👧, flags) stay in one piece. */
 const graphemes = (text: string) => Array.from(segmenter.segment(text), (part) => part.segment);
 
-/** Uppercase only if it stays a single character ("ß" would become "SS"). */
-const upperOne = (ch: string) => {
-  const upper = ch.toUpperCase();
-  return upper.length === 1 ? upper : ch;
-};
-
-/** Splits into [base, ...combining marks] clusters after NFD decomposition. */
-function clusters(text: string): string[][] {
-  const out: string[][] = [];
-  for (const ch of text) {
-    const parts = [...ch.normalize('NFD')];
-    // Keep precomposed characters whose decomposition we can't use as-is.
-    if (parts.length > 1 && /^\p{M}+$/u.test(parts.slice(1).join(''))) out.push(parts);
-    else out.push([ch]);
-  }
-  return out;
+/** Styles the base letter and re-attaches its accents; characters without a styled version stay as they are. */
+function styleChar(ch: string, map: CharMap): string {
+  const [base, ...marks] = ch.normalize('NFD');
+  const styled = map(base!);
+  return styled === undefined ? ch : styled + marks.join('');
 }
 
-function mapText(text: string, map: CharMap): string {
-  return clusters(text)
-    .map(([base, ...marks]) => {
-      const mapped = map(base!);
-      // Unmapped decomposed characters go back to their original form.
-      return mapped === undefined ? [base, ...marks].join('').normalize('NFC') : mapped + marks.join('');
-    })
-    .join('');
-}
+const mapChars = (text: string, map: CharMap) => graphemes(text).map((ch) => styleChar(ch, map));
 
 const fromTable =
   (table: Record<string, string>, fallbackLower = false): CharMap =>
@@ -136,7 +117,7 @@ const circled: CharMap = (ch) => {
 };
 
 const circledNegative: CharMap = (ch) => {
-  const upper = upperOne(ch);
+  const upper = ch.toUpperCase();
   if (isUpper(upper)) return cp(0x1f150 + offset(upper, 'A'));
   if (ch === '0') return '⓿';
   if (isDigit(ch)) return cp(0x2776 + offset(ch, '1'));
@@ -146,7 +127,7 @@ const circledNegative: CharMap = (ch) => {
 const squared =
   (start: number): CharMap =>
   (ch) => {
-    const upper = upperOne(ch);
+    const upper = ch.toUpperCase();
     return isUpper(upper) ? cp(start + offset(upper, 'A')) : undefined;
   };
 
@@ -165,7 +146,7 @@ const fullwidth: CharMap = (ch) => {
 
 /* ------------------------------------------------------------- styles */
 
-const text = (map: CharMap) => (input: string) => mapText(input, map);
+const text = (map: CharMap) => (input: string) => mapChars(input, map).join('');
 
 const ZALGO_MARKS = Array.from({ length: 0x36f - 0x300 + 1 }, (_, i) => cp(0x300 + i));
 
@@ -178,17 +159,6 @@ function zalgo(input: string): string {
       for (let i = 0; i < count; i++) out += ZALGO_MARKS[Math.floor(Math.random() * ZALGO_MARKS.length)];
       return out;
     })
-    .join('');
-}
-
-function upsideDown(input: string): string {
-  return graphemes(input)
-    .map((ch) => {
-      const [base, ...marks] = [...ch.normalize('NFD')];
-      const flipped = UPSIDE_DOWN[base!];
-      return flipped === undefined ? ch : flipped + marks.join('');
-    })
-    .reverse()
     .join('');
 }
 
@@ -251,9 +221,7 @@ export const FANCY_STYLES: FancyStyle[] = [
   { id: 'doubleUnderline', group: 'effects', convert: combine('̳') },
   { id: 'overline', group: 'effects', convert: combine('̅') },
   { id: 'slashed', group: 'effects', convert: combine('̸') },
-  { id: 'upsideDown', group: 'effects', convert: upsideDown },
+  { id: 'upsideDown', group: 'effects', convert: (input) => mapChars(input, fromTable(UPSIDE_DOWN)).reverse().join('') },
   { id: 'spaced', group: 'effects', convert: (input) => graphemes(input).join(' ') },
   { id: 'zalgo', group: 'effects', convert: zalgo },
 ];
-
-export type FancyStyleId = (typeof FANCY_STYLES)[number]['id'];

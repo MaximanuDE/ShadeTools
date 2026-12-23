@@ -142,7 +142,7 @@ const strings = { match: h.match, noMatch: h.noMatch, reading: h.reading, readEr
                 —
               </output>
             </div>
-            <CopyButton lang={lang} from={`#hu-${algorithm}`} iconOnly class="size-9 shrink-0" />
+            <CopyButton lang={lang} from={`#hu-${algorithm}`} iconOnly class="size-9" />
           </li>
         ))}
       </ul>
@@ -256,8 +256,6 @@ const strings = { match: h.match, noMatch: h.noMatch, reading: h.reading, readEr
   const fileMeta = $<HTMLSpanElement>('#hu-file-meta');
   const compareInput = $<HTMLInputElement>('#hu-compare');
   const compareStatus = $<HTMLSpanElement>('#hu-compare-status');
-  const defaultDropText = fileName.textContent;
-  const defaultDropHint = fileMeta.textContent;
 
   let digests: Record<HashAlgorithm, Uint8Array> | null = null;
   let file: File | null = null;
@@ -323,7 +321,7 @@ const strings = { match: h.match, noMatch: h.noMatch, reading: h.reading, readEr
       // Don't leave the previous file's checksums next to the new name.
       digests = null;
       renderDigests();
-      const { size } = file;
+      const meta = formatBytes(file.size);
       try {
         data = new Uint8Array(await file.arrayBuffer());
       } catch {
@@ -331,7 +329,7 @@ const strings = { match: h.match, noMatch: h.noMatch, reading: h.reading, readEr
         return;
       }
       if (current !== run) return;
-      fileMeta.textContent = formatBytes(size);
+      fileMeta.textContent = meta;
     }
 
     const result = data ? await digestAll(data) : null;
@@ -340,19 +338,18 @@ const strings = { match: h.match, noMatch: h.noMatch, reading: h.reading, readEr
     renderDigests();
   }
 
-  function setFile(next: File | null) {
+  function setFile(next: File | undefined) {
+    if (!next) return;
     file = next;
-    fileName.textContent = file ? file.name : defaultDropText;
-    fileMeta.textContent = file ? formatBytes(file.size) : defaultDropHint;
+    fileName.textContent = next.name;
     void computeDigests();
   }
 
   textInput.addEventListener('input', () => void computeDigests());
   // Lets the same file be picked again after it changed on disk.
   fileInput.addEventListener('click', () => (fileInput.value = ''));
-  fileInput.addEventListener('change', () => setFile(fileInput.files?.[0] ?? null));
-  for (const name of ['hu-source'])
-    root.querySelectorAll(`[name="${name}"]`).forEach((el) => el.addEventListener('change', () => void computeDigests()));
+  fileInput.addEventListener('change', () => setFile(fileInput.files?.[0]));
+  root.querySelectorAll('[name="hu-source"]').forEach((el) => el.addEventListener('change', () => void computeDigests()));
   for (const name of ['hu-encoding', 'hu-upper'])
     root.querySelectorAll(`[name="${name}"]`).forEach((el) => el.addEventListener('change', renderDigests));
   compareInput.addEventListener('input', renderDigests);
@@ -365,8 +362,7 @@ const strings = { match: h.match, noMatch: h.noMatch, reading: h.reading, readEr
   drop.addEventListener('drop', (event) => {
     event.preventDefault();
     drop.removeAttribute('data-dragging');
-    const dropped = event.dataTransfer?.files[0];
-    if (dropped) setFile(dropped);
+    setFile(event.dataTransfer?.files[0]);
   });
 
   /* ------------------------------------------------------------ uuid */

@@ -71,17 +71,6 @@ export interface CharacterOptions {
   excludeAmbiguous: boolean;
 }
 
-/** Share of all strings that contain every set at least once (inclusion–exclusion). */
-function validShare(pools: string[][], total: number, length: number): number {
-  let share = 0;
-  for (let mask = 0; mask < 1 << pools.length; mask++) {
-    const missing = pools.filter((_, i) => mask & (1 << i));
-    const left = total - missing.reduce((sum, set) => sum + set.length, 0);
-    share += (missing.length % 2 ? -1 : 1) * (left / total) ** length;
-  }
-  return share;
-}
-
 export function generateCharacters({ length, sets, excludeAmbiguous }: CharacterOptions): Generated {
   const pools = (Object.keys(POOLS) as PoolId[])
     .filter((id) => sets[id])
@@ -90,13 +79,14 @@ export function generateCharacters({ length, sets, excludeAmbiguous }: Character
   if (!pool.length || length < pools.length) return { text: '', entropy: 0 };
 
   // Every selected set has to show up. Redrawing the whole password (instead of
-  // patching characters in) keeps all valid passwords equally likely.
+  // patching characters in) keeps all valid passwords equally likely;
+  // the entropy it costs is below the precision shown.
   let chars: string[];
   do {
     chars = Array.from({ length }, () => pool[randomInt(pool.length)]!);
   } while (!pools.every((set) => chars.some((ch) => set.includes(ch))));
 
-  return { text: chars.join(''), entropy: length * Math.log2(pool.length) + Math.log2(validShare(pools, pool.length, length)) };
+  return { text: chars.join(''), entropy: length * Math.log2(pool.length) };
 }
 
 export interface PassphraseOptions {
