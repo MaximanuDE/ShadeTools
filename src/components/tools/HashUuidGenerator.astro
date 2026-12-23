@@ -37,7 +37,7 @@ const strings = { match: h.match, noMatch: h.noMatch, reading: h.reading, readEr
   </fieldset>
 
   <!-- Hash -->
-  <section id="hu-hash" class="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]" aria-label={h.tabs.hash}>
+  <section id="hu-hash" class="grid items-start gap-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]" aria-label={h.tabs.hash}>
     <div class="card grid content-start gap-6 p-5 sm:p-7">
       <fieldset class="grid gap-3">
         <legend class="label mb-3">{h.sourceLabel}</legend>
@@ -75,7 +75,7 @@ const strings = { match: h.match, noMatch: h.noMatch, reading: h.reading, readEr
       >
         <input id="hu-file" type="file" class="sr-only" />
         <FileUp class="size-8 text-accent" />
-        <span id="hu-file-name" class="font-medium">
+        <span id="hu-file-name" class="font-medium wrap-anywhere">
           {h.drop}
         </span>
         <span id="hu-file-meta" class="hint">
@@ -150,7 +150,7 @@ const strings = { match: h.match, noMatch: h.noMatch, reading: h.reading, readEr
   </section>
 
   <!-- UUID -->
-  <section id="hu-uuid" class="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]" aria-label={h.tabs.uuid}>
+  <section id="hu-uuid" class="grid items-start gap-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]" aria-label={h.tabs.uuid}>
     <div class="card grid content-start gap-6 p-5 sm:p-7">
       <fieldset class="grid gap-3">
         <legend class="label mb-3">{h.version}</legend>
@@ -197,7 +197,7 @@ const strings = { match: h.match, noMatch: h.noMatch, reading: h.reading, readEr
       <p class="text-sm text-muted">{h.uuidNote}</p>
     </div>
 
-    <div class="card grid grid-cols-1 gap-4 p-5 sm:p-6 lg:sticky lg:top-24">
+    <div class="card grid gap-4 p-5 sm:p-6 lg:sticky lg:top-24">
       <div class="flex items-center justify-between gap-3">
         <span id="hu-uuid-label" class="font-display text-lg font-bold">
           {h.uuidOutput}

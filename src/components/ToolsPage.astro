@@ -28,7 +28,7 @@ const p = d.toolsPage;
     {categories.map((category) => (
       <div id={category} class="scroll-mt-24 pt-10">
         <h2 class="eyebrow mb-4">{d.categories[category]}</h2>
-        <ul class="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <ul class="grid gap-4 md:grid-cols-2">
           {toolsByCategory(category).map((tool) => (
             <li class="reveal">
               <a

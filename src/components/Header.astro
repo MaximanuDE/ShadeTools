@@ -17,7 +17,7 @@ const current = Astro.url.pathname;
 ---
 
 <header class="scroll-header sticky top-0 z-40 border-b border-line/80 bg-bg/80 backdrop-blur-xl backdrop-saturate-150">
-  <div class="container-page flex h-16 items-center gap-3 max-xs:gap-2">
+  <div class="container-page flex h-16 items-center gap-3 max-xs:gap-1">
     <a
       href={localizePath(lang, '/')}
       class="group mr-auto flex items-center gap-2.5 rounded-lg max-xs:gap-1.5"
@@ -30,7 +30,7 @@ const current = Astro.url.pathname;
     </a>
 
     <nav aria-label={d.a11y.mainNav} class="flex items-center gap-2 max-xs:gap-1">
-      <button type="button" popovertarget="tools-menu" class="tools-trigger btn btn-quiet text-ink-2 max-xs:px-1.5">
+      <button type="button" popovertarget="tools-menu" class="tools-trigger btn btn-quiet text-ink-2 max-xs:gap-1 max-xs:px-1.5">
         {d.nav.tools}
         <ChevronDown class="tools-caret size-4 transition-transform" />
       </button>

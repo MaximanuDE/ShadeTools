@@ -19,20 +19,16 @@ const strings = {
 };
 ---
 
-<div
-  id="mc-tool"
-  class="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]"
-  data-strings={JSON.stringify(strings)}
->
+<div id="mc-tool" class="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]" data-strings={JSON.stringify(strings)}>
   <McControls lang={lang} maxLength={200} />
 
-  <div class="grid grid-cols-1 gap-6 lg:sticky lg:top-24">
+  <div class="grid gap-6 lg:sticky lg:top-24">
     <div class="card grid gap-3 p-3">
       <p class="eyebrow px-2 pt-1">{m.preview}</p>
       <div id="mc-stage" class="stage" aria-live="polite" data-placeholder={m.previewPlaceholder}></div>
     </div>
 
-    <div class="card grid grid-cols-1 gap-4 p-5 sm:p-6">
+    <div class="card grid gap-4 p-5 sm:p-6">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <span class="flex items-baseline gap-3">
           <span id="mc-output-label" class="font-display text-lg font-bold">

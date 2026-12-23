@@ -214,6 +214,12 @@ html[data-theme-switching] [data-theme-toggle] svg {
     min-width: 0;
   }
 
+  /* Implicit grid columns grow with their content (long passwords, file names, …), which
+     makes a card wider than the page and leaves the header too short. `grid-cols-*` still wins. */
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   h1,
   h2,
   h3 {
